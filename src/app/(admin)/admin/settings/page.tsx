@@ -82,10 +82,10 @@ export default function AdminSettingsPage() {
     <div style={{ padding: '24px', maxWidth: '1000px', margin: '0 auto' }}>
       <div style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#162923', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Plug size={24} /> Settings — Tracking &amp; Integrations
+          <Plug size={24} /> Tracking settings
         </h1>
         <p style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>
-          Install Google Analytics, Google Tag Manager, Meta (Facebook) Pixel and TikTok Pixel — exactly like adding plugins in WordPress. Scripts go live on the storefront immediately after saving.
+          Connect analytics and advertising tools to the store. Changes take effect when you save.
         </p>
       </div>
 
@@ -148,7 +148,7 @@ export default function AdminSettingsPage() {
         {/* Custom code */}
         <div style={cardStyle}>
           <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#162923', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Code2 size={18} color="#162923" /> Custom Code Injection
+            <Code2 size={18} color="#162923" /> Custom tracking code
           </h2>
           <p style={{ fontSize: '12px', color: '#888', margin: '0 0 16px' }}>
             Paste any third-party snippet (Hotjar, Klaviyo, Pinterest Tag, live-chat widgets, verification meta tags…). Raw HTML is allowed.
@@ -184,7 +184,7 @@ export default function AdminSettingsPage() {
             type="submit"
             style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#162923', color: '#C9A84C', border: '1px solid #C9A84C', padding: '12px 28px', borderRadius: '10px', fontSize: '13px', fontWeight: 800, cursor: 'pointer' }}
           >
-            <Save size={15} /> Save &amp; Publish Integrations
+            <Save size={15} /> Save settings
           </button>
           {saved && (
             <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1B5E20', fontSize: '13px', fontWeight: 700 }}>

@@ -131,7 +131,7 @@ export default function AdminPostsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#162923', margin: 0 }}>
-            Posts — The Daroodi Journal
+            Blog posts
           </h1>
           <p style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>
             {publishedCount} published · {draftCount} draft{draftCount === 1 ? '' : 's'}. Published posts appear instantly at{' '}
@@ -142,7 +142,7 @@ export default function AdminPostsPage() {
           onClick={openNew}
           style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#162923', color: '#C9A84C', padding: '11px 20px', borderRadius: '10px', fontSize: '13px', fontWeight: 800, border: '1px solid #C9A84C', cursor: 'pointer' }}
         >
-          <Plus size={15} /> Add New Post
+          <Plus size={15} /> Add post
         </button>
       </div>
 
@@ -187,7 +187,7 @@ export default function AdminPostsPage() {
               <tr>
                 <td colSpan={6} style={{ padding: '36px', textAlign: 'center', color: '#999' }}>
                   <FileText size={28} style={{ margin: '0 auto 8px', display: 'block' }} />
-                  No posts found. Click “Add New Post” to write your first story.
+                  No posts found. Click “Add post” to write your first story.
                 </td>
               </tr>
             )}
@@ -262,7 +262,7 @@ export default function AdminPostsPage() {
           <div style={{ background: '#FFFFFF', width: '100%', maxWidth: '860px', maxHeight: '92vh', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 60px rgba(0,0,0,0.3)' }}>
             <div style={{ background: '#162923', color: '#FFFFFF', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: '#C9A84C' }}>
-                {editingPost ? 'Edit Post' : 'Add New Post'}
+                {editingPost ? 'Edit Post' : 'Add post'}
               </h2>
               <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
                 <X size={22} />
@@ -277,8 +277,8 @@ export default function AdminPostsPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Slug (URL)</label>
-                  <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="auto-generated-from-title" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontFamily: 'monospace', fontSize: '12px' }} />
+                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Post address</label>
+                  <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="Leave blank to use the title" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontFamily: 'monospace', fontSize: '12px' }} />
                 </div>
                 <div>
                   <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Publish Date</label>
@@ -307,13 +307,13 @@ export default function AdminPostsPage() {
                   <input type="text" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                 </div>
                 <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Featured Image Path / URL</label>
+                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Cover photo link</label>
                   <input type="text" value={form.cover} onChange={(e) => setForm({ ...form, cover: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontFamily: 'monospace', fontSize: '12px' }} />
                 </div>
               </div>
 
               <div>
-                <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Excerpt</label>
+                <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Post summary</label>
                 <textarea rows={2} required value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
               </div>
 
@@ -324,10 +324,10 @@ export default function AdminPostsPage() {
 
               {/* SEO */}
               <div style={{ background: '#F9F7F2', border: '1px solid #E5E0D8', borderRadius: '12px', padding: '16px' }}>
-                <div style={{ fontSize: '12px', fontWeight: 800, color: '#162923', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>SEO Settings</div>
+                <div style={{ fontSize: '12px', fontWeight: 800, color: '#162923', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Search result preview</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <input type="text" value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} placeholder="SEO title (defaults to post title)" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
-                  <textarea rows={2} value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} placeholder="Meta description (defaults to excerpt)" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
+                  <input type="text" value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} placeholder="Search result title (optional)" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
+                  <textarea rows={2} value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} placeholder="Search result description (optional)" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
                 </div>
               </div>
 

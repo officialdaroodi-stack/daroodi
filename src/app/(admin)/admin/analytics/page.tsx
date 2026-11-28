@@ -68,11 +68,11 @@ export default function AdminAnalyticsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '14px', marginBottom: '22px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#162923', margin: 0 }}>
-            Site Analytics &amp; Visitor Behaviour
+            Website traffic
           </h1>
           <p style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>
-            First-party tracking of every storefront visit and commerce event. Install GA4 / Meta / TikTok pixels from{' '}
-            <a href="/admin/settings" style={{ color: '#162923', fontWeight: 700 }}>Settings → Integrations</a>.
+            See which pages people visit and how they find your store. Manage tracking in{' '}
+            <a href="/admin/settings" style={{ color: '#162923', fontWeight: 700 }}>Tracking settings</a>.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>

@@ -598,3 +598,66 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- Product photos are public storefront assets. Only product staff may add them.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('products', 'products', true, 12582912,
+        array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'])
+on conflict (id) do nothing;
+
+-- Read the signed-in user's role without depending on profile visibility policies.
+create schema if not exists private;
+create or replace function private.can_edit_store_products()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid())
+      and role in ('super_admin', 'admin', 'product_manager', 'product_editor', 'dev_frontend')
+  );
+$$;
+revoke all on function private.can_edit_store_products() from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.can_edit_store_products() to authenticated;
+
+drop policy if exists "Product staff can upload gallery photos" on storage.objects;
+create policy "Product staff can upload gallery photos" on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'products' and (storage.foldername(name))[1] = 'gallery'
+  and (select private.can_edit_store_products())
+);
+
+drop policy if exists "Product staff can add products" on public.products;
+create policy "Product staff can add products" on public.products for insert to authenticated
+with check ((select private.can_edit_store_products()));
+
+drop policy if exists "Product staff can edit products" on public.products;
+create policy "Product staff can edit products" on public.products for update to authenticated
+using ((select private.can_edit_store_products()))
+with check ((select private.can_edit_store_products()));
+
+-- The existing admin policy reads profiles while checking access to profiles.
+-- Resolve only the current user's admin status outside that recursive policy.
+create schema if not exists private;
+create or replace function private.is_store_admin()
+returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role in ('super_admin', 'admin')
+  );
+$$;
+revoke all on function private.is_store_admin() from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_store_admin() to authenticated;
+
+drop policy if exists "Admins can view all profiles" on public.profiles;
+create policy "Admins can view all profiles" on public.profiles
+for all to authenticated
+using ((select private.is_store_admin()))
+with check ((select private.is_store_admin()));

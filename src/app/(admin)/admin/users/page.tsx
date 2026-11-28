@@ -191,9 +191,9 @@ export default function UsersManagementPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Enterprise User & Role Hierarchy</h1>
+          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Users and roles</h1>
           <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-            Manage organizational access, reporting hierarchies, and specialized operational sub-roles.
+            Add people, edit their details and choose what they can access.
           </p>
         </div>
 
@@ -202,7 +202,7 @@ export default function UsersManagementPage() {
           className="btn-3d-primary"
           style={{ padding: '10px 20px', fontSize: '0.88rem' }}
         >
-          <UserPlus size={18} /> Create New Staff / Admin
+          <UserPlus size={18} /> Add user
         </button>
       </div>
 
@@ -221,7 +221,7 @@ export default function UsersManagementPage() {
         >
           <strong>Created {successMessage.name} as {getRoleDisplayName(successMessage.role)} successfully.</strong>
           <div style={{ marginTop: '6px', fontSize: '0.82rem' }}>
-            Share these temporary login credentials with the new user — they should change the password on first sign-in:
+            Share these sign-in details with the new user. Ask them to change the temporary password after signing in.
           </div>
           <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
             <code style={{ background: '#FFFFFF', border: '1px solid #1B5E20', padding: '4px 10px', borderRadius: '6px', color: '#162923' }}>
@@ -244,22 +244,22 @@ export default function UsersManagementPage() {
       {/* User Hierarchy Table */}
       <div className="data-card">
         <div className="data-card-header">
-          <h2 className="data-card-title">Staff & Partner Accounts ({allUsers.length})</h2>
+          <h2 className="data-card-title">User accounts ({allUsers.length})</h2>
         </div>
 
         <div style={{ overflowX: 'auto' }}>
           {loading ? (
             <div style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-              Loading staff accounts…
+              Loading users…
             </div>
           ) : (
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>User / Email</th>
-                  <th>Role & Permissions</th>
-                  <th>Reporting Manager</th>
-                  <th>Assigned Territory</th>
+                  <th>Name and email</th>
+                  <th>Role</th>
+                  <th>Manager</th>
+                  <th>Country or region</th>
                   <th>Commission Rate</th>
                   <th>Action</th>
                 </tr>
@@ -286,18 +286,18 @@ export default function UsersManagementPage() {
                             <div style={{ fontSize: '0.72rem', color: 'var(--slate-500)' }}>{getRoleDisplayName(manager.role)}</div>
                           </div>
                         ) : (
-                          <span style={{ color: 'var(--slate-400)', fontSize: '0.8rem' }}>Master Root</span>
+                          <span style={{ color: 'var(--slate-400)', fontSize: '0.8rem' }}>No manager assigned</span>
                         )}
                       </td>
                       <td>
                         {user.assigned_country ? (
                           <span>{user.assigned_country} {user.assigned_region && `(${user.assigned_region})`}</span>
                         ) : (
-                          <span style={{ color: 'var(--slate-400)' }}>Global / HQ</span>
+                          <span style={{ color: 'var(--slate-400)' }}>No country assigned</span>
                         )}
                       </td>
                       <td>
-                        {user.commission_rate ? `${(user.commission_rate * 100).toFixed(0)}%` : 'N/A (Salary)'}
+                        {user.commission_rate ? `${(user.commission_rate * 100).toFixed(0)}%` : '—'}
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -335,7 +335,7 @@ export default function UsersManagementPage() {
       {showCreateModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 36, 30, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
           <div style={{ background: 'var(--white)', padding: '32px', borderRadius: 'var(--radius-xl)', maxWidth: '520px', width: '100%', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
-            <h2 style={{ fontSize: '1.6rem', color: 'var(--green-900)', marginBottom: '20px' }}>Create User Account</h2>
+            <h2 style={{ fontSize: '1.6rem', color: 'var(--green-900)', marginBottom: '20px' }}>Add user</h2>
 
             <form onSubmit={handleCreateSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
@@ -363,10 +363,10 @@ export default function UsersManagementPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Initial Password</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Temporary password</label>
                 <input
                   type="text"
-                  placeholder="Leave blank to auto-generate a temporary password"
+                  placeholder="Leave blank to create a temporary password automatically"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--cream-300)', marginTop: '4px', fontFamily: 'monospace' }}
@@ -377,7 +377,7 @@ export default function UsersManagementPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Role Assignment</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Role</label>
                 <select
                   value={newRole}
                   onChange={(e) => setNewRole(e.target.value as UserRole)}
@@ -391,7 +391,7 @@ export default function UsersManagementPage() {
 
               <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                 <button type="submit" className="btn-3d-primary" style={{ flex: 1, padding: '12px', justifyContent: 'center' }}>
-                  Create & Authorize
+                  Create account
                 </button>
                 <button
                   type="button"
@@ -407,13 +407,13 @@ export default function UsersManagementPage() {
         </div>
       )}
 
-      {/* Modal: Edit User Details */}
+      {/* Modal: Edit user */}
       {editingUser && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 36, 30, 0.55)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
           <div style={{ background: 'var(--white)', padding: '32px', borderRadius: 'var(--radius-xl)', maxWidth: '540px', width: '100%', boxShadow: '0 20px 50px rgba(0,0,0,0.25)', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <div>
-                <h2 style={{ fontSize: '1.5rem', color: 'var(--green-900)', margin: 0 }}>Edit User Details</h2>
+                <h2 style={{ fontSize: '1.5rem', color: 'var(--green-900)', margin: 0 }}>Edit user</h2>
                 <span style={{ fontSize: '0.78rem', color: 'var(--slate-500)' }}>ID: {editingUser.id}</span>
               </div>
               <button
@@ -453,7 +453,7 @@ export default function UsersManagementPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Role Assignment</label>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Role</label>
                   <select
                     value={editRole}
                     onChange={(e) => setEditRole(e.target.value as UserRole)}
@@ -481,7 +481,7 @@ export default function UsersManagementPage() {
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                 <div>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Assigned Country / HQ</label>
+                  <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Country</label>
                   <input
                     type="text"
                     placeholder="e.g. UK, UAE, Pakistan, Global"

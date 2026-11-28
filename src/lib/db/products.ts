@@ -24,9 +24,9 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 
 export async function saveProduct(product: Product): Promise<Product> {
   const supabase = createClient();
-  const { error } = await supabase.from('products').upsert(product as any);
+  const { data, error } = await supabase.from('products').upsert(product).select().single();
   if (error) throw error;
-  return product;
+  return data as Product;
 }
 
 export async function deleteProduct(productId: string): Promise<boolean> {

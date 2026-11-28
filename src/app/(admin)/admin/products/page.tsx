@@ -2,21 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { getProducts, saveProduct, deleteProduct } from '@/lib/db/products';
+import { createClient } from '@/lib/supabase/client';
+import { PHOTO_ACCEPT, PHOTO_HELP, uploadProductPhoto } from '@/lib/product-photos';
 import { INITIAL_COLLECTIONS } from '@/lib/mockData';
 import { Product, ProductColor, ProductFAQ } from '@/lib/types';
 import {
-  Package,
   Plus,
   Trash2,
-  Edit3,
-  Sparkles,
-  Check,
   X,
-  Image as ImageIcon,
-  Layers,
-  HelpCircle,
-  Scissors,
-  Palette,
   Upload,
   Loader2,
 } from 'lucide-react';
@@ -33,18 +26,20 @@ export default function AdminProductsPage() {
   const [slug, setSlug] = useState('');
   const [collectionId, setCollectionId] = useState('col-platinum');
   const [basePrice, setBasePrice] = useState(1450);
-  const [regularPrice, setRegularPrice] = useState(1650);
-  const [salePrice, setSalePrice] = useState(1450);
+  const [regularPrice, setRegularPrice] = useState<string | number>(1650);
+  const [salePrice, setSalePrice] = useState<string | number>(1450);
   const [description, setDescription] = useState('');
-  const [featuredImage, setFeaturedImage] = useState('/uploads/2026/06/Mens-Premium-Prince-Coat-4.webp');
-  const [galleryImages, setGalleryImages] = useState<string[]>([
-    '/uploads/2026/06/Mens-Premium-Prince-Coat-4.webp',
-    '/uploads/2026/06/Mens-Premium-Prince-Coat-2.webp',
-    '/uploads/2026/06/Mens-Premium-Prince-Coat-3.webp',
-  ]);
+  const [featuredImage, setFeaturedImage] = useState('');
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
   const [newGalleryUrl, setNewGalleryUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [stockStatus, setStockStatus] = useState<'in_stock' | 'made_to_order' | 'out_of_stock'>('in_stock');
+  const [uploading, setUploading] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [photoStatus, setPhotoStatus] = useState('');
+  const [photoErrors, setPhotoErrors] = useState<string[]>([]);
+  const [formError, setFormError] = useState('');
+  const [notice, setNotice] = useState('');
+  const busy = Boolean(uploading) || saving;
+  const [stockStatus, setStockStatus] = useState<Product['stock_status']>('in_stock');
   const [stockQty, setStockQty] = useState(5);
   const [leadTime, setLeadTime] = useState(4);
 
@@ -53,35 +48,39 @@ export default function AdminProductsPage() {
   const [embroideryTech, setEmbroideryTech] = useState('Hand Zardozi with Metallic Gold Bullion');
   const [embroideryHours, setEmbroideryHours] = useState(120);
   const [careInstructions, setCareInstructions] = useState('Specialist Dry Clean Only.');
-  const [colors, setColors] = useState<ProductColor[]>([
-    { name: 'Imperial Emerald', hex: '#162923' },
-    { name: 'Royal Midnight Navy', hex: '#0D1B2A' },
-    { name: 'Sovereign Black', hex: '#0A0A0A' },
-  ]);
+  const [colors, setColors] = useState<ProductColor[]>([]);
   const [newColorName, setNewColorName] = useState('');
   const [newColorHex, setNewColorHex] = useState('#C9A84C');
 
   // Accordion Content Data
-  const [accDescription, setAccDescription] = useState('Handcrafted with pure metallic bullion zari and floating horsehair canvas.');
-  const [accSizing, setAccSizing] = useState('Standard XS-3XL sizing available or enter bespoke measurements for made-to-measure.');
-  const [accCare, setAccCare] = useState('Keep in archival cloth bag. Specialist dry clean only.');
-  const [faqs, setFaqs] = useState<ProductFAQ[]>([
-    { question: 'What is the production lead time?', answer: 'Ready to ship sizes dispatch within 48h. Bespoke orders take 3-4 weeks.' },
-    { question: 'Is worldwide DHL Express shipping included?', answer: 'Yes, all orders include complimentary fully-insured international DHL Express shipping.' },
-  ]);
+  const [accDescription, setAccDescription] = useState('');
+  const [accSizing, setAccSizing] = useState('');
+  const [accCare, setAccCare] = useState('');
+  const [faqs, setFaqs] = useState<ProductFAQ[]>([]);
   const [newFaqQ, setNewFaqQ] = useState('');
   const [newFaqA, setNewFaqA] = useState('');
 
-  const loadData = async () => {
-    setLoading(true);
-    const data = await getProducts();
-    setProducts(data);
-    setLoading(false);
-  };
-
   useEffect(() => {
-    loadData();
+    let active = true;
+    getProducts().then(
+      products => { if (active) setProducts(products); },
+      () => { if (active) setNotice('Could not load products. Refresh the page to try again.'); }
+    ).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
+
+  const openEditor = () => {
+    setActiveTab('general');
+    setNewGalleryUrl('');
+    setPhotoErrors([]);
+    setPhotoStatus('');
+    setFormError('');
+    setNotice('');
+    setNewColorName('');
+    setNewFaqQ('');
+    setNewFaqA('');
+    setShowModal(true);
+  };
 
   const handleOpenAdd = () => {
     setEditingProduct(null);
@@ -92,8 +91,13 @@ export default function AdminProductsPage() {
     setRegularPrice(1650);
     setSalePrice(1450);
     setDescription('');
-    setFeaturedImage('/uploads/2026/06/Mens-Premium-Prince-Coat-4.webp');
-    setGalleryImages(['/uploads/2026/06/Mens-Premium-Prince-Coat-4.webp']);
+    setFeaturedImage('');
+    setGalleryImages([]);
+    setColors([]);
+    setFaqs([]);
+    setAccDescription('');
+    setAccSizing('');
+    setAccCare('');
     setFabricComp('100% Italian Silk Micro-Velvet (520 GSM)');
     setEmbroideryTech('Hand Zardozi with Metallic Gold Bullion');
     setEmbroideryHours(120);
@@ -101,8 +105,7 @@ export default function AdminProductsPage() {
     setStockStatus('in_stock');
     setStockQty(5);
     setLeadTime(4);
-    setActiveTab('general');
-    setShowModal(true);
+    openEditor();
   };
 
   const handleOpenEdit = (p: Product) => {
@@ -111,33 +114,34 @@ export default function AdminProductsPage() {
     setSlug(p.slug);
     setCollectionId(p.collection_id);
     setBasePrice(p.base_price_gbp);
-    setRegularPrice(p.regular_price_gbp || Math.round(p.base_price_gbp * 1.25));
-    setSalePrice(p.sale_price_gbp || p.base_price_gbp);
+    setRegularPrice(p.regular_price_gbp ?? '');
+    setSalePrice(p.sale_price_gbp ?? '');
     setDescription(p.description);
     setFeaturedImage(p.featured_image_url);
-    setGalleryImages(p.gallery_images && p.gallery_images.length > 0 ? p.gallery_images : [p.featured_image_url]);
-    setFabricComp(p.acf_meta?.fabric_composition || '100% Italian Silk Micro-Velvet');
-    setEmbroideryTech(p.acf_meta?.embroidery_technique || 'Hand Zardozi Bullion');
-    setEmbroideryHours(p.acf_meta?.embroidery_hours || 100);
-    setCareInstructions(p.acf_meta?.care_instructions || 'Specialist Dry Clean Only.');
-    setColors(p.acf_meta?.product_colors || [{ name: 'Imperial Emerald', hex: '#162923' }]);
-    setAccDescription(p.acf_meta?.accordion_description || p.description);
-    setAccSizing(p.acf_meta?.accordion_sizing || 'Bespoke custom pattern drafted to your exact measurements.');
-    setAccCare(p.acf_meta?.accordion_care || 'Specialist Dry Clean Only.');
-    setFaqs(p.acf_meta?.product_faqs || [
-      { question: 'What is the lead time?', answer: '3-4 weeks for bespoke tailored creation.' }
-    ]);
+    setGalleryImages(p.gallery_images ?? []);
+    setFabricComp(p.acf_meta?.fabric_composition ?? '');
+    setEmbroideryTech(p.acf_meta?.embroidery_technique ?? '');
+    setEmbroideryHours(p.acf_meta?.embroidery_hours ?? 0);
+    setCareInstructions(p.acf_meta?.care_instructions ?? '');
+    setColors(p.acf_meta?.product_colors ?? []);
+    setAccDescription(p.acf_meta?.accordion_description ?? '');
+    setAccSizing(p.acf_meta?.accordion_sizing ?? '');
+    setAccCare(p.acf_meta?.accordion_care ?? '');
+    setFaqs(p.acf_meta?.product_faqs ?? []);
     setStockStatus(p.stock_status);
-    setStockQty(p.stock_quantity || 5);
+    setStockQty(p.stock_quantity ?? 0);
     setLeadTime(p.lead_time_weeks);
-    setActiveTab('general');
-    setShowModal(true);
+    openEditor();
   };
 
   const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this piece from the database?')) {
-      await deleteProduct(id);
-      await loadData();
+    if (confirm('Delete this product from the store?')) {
+      try {
+        await deleteProduct(id);
+        setProducts(await getProducts());
+      } catch {
+        setNotice('Could not delete this product. Refresh the list and try again.');
+      }
     }
   };
 
@@ -172,74 +176,73 @@ export default function AdminProductsPage() {
     setGalleryImages(galleryImages.filter((_, i) => i !== idx));
   };
 
-  const handleUploadFeatured = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (data.url) {
-        setFeaturedImage(data.url);
-      } else {
-        alert(data.error || 'Upload failed');
-      }
-    } catch (err: any) {
-      alert('Upload error: ' + err.message);
-    } finally {
-      setUploading(false);
-    }
-  };
+  const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>, main: boolean) => {
+    const files = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = '';
+    if (!files.length || busy) return;
 
-  const handleUploadGallery = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    setUploading(true);
+    setPhotoErrors([]);
+    setPhotoStatus('');
+    setFormError('');
+    const errors: string[] = [];
+    let uploaded = 0;
+    const client = createClient();
     try {
-      const newUrls: string[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const fd = new FormData();
-        fd.append('file', files[i]);
-        const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (data.url) {
-          newUrls.push(data.url);
+      for (const file of files) {
+        setUploading(`Uploading ${file.name}…`);
+        try {
+          const { url } = await uploadProductPhoto(client, file);
+          if (main) setFeaturedImage(url);
+          else setGalleryImages(previous => [...previous, url]);
+          uploaded++;
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : 'Try again.';
+          errors.push(`${file.name} — ${reason}`);
         }
       }
-      if (newUrls.length > 0) {
-        setGalleryImages((prev) => [...prev, ...newUrls]);
+      if (uploaded) {
+        setPhotoStatus(`${uploaded} ${uploaded === 1 ? 'photo' : 'photos'} uploaded. Save the product to show your changes in the store.`);
       }
-    } catch (err: any) {
-      alert('Gallery upload error: ' + err.message);
+      setPhotoErrors(errors);
     } finally {
-      setUploading(false);
+      setUploading('');
     }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    const finalSlug = slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const selectedCol = INITIAL_COLLECTIONS.find(c => c.id === collectionId) || INITIAL_COLLECTIONS[0];
+    if (busy) return;
+    if (!title.trim()) {
+      setFormError('Enter a product name before saving.');
+      setActiveTab('general');
+      return;
+    }
+    if (!featuredImage.trim()) {
+      setFormError('Choose a main photo before saving.');
+      setActiveTab('media');
+      return;
+    }
+    setFormError('');
+    setSaving(true);
+    const finalSlug = slug.trim() || title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
     const prodToSave: Product = {
-      id: editingProduct ? editingProduct.id : `prod-${Date.now()}`,
+      id: editingProduct ? editingProduct.id : `prod-${crypto.randomUUID()}`,
       slug: finalSlug,
       title,
       collection_id: collectionId,
-      collection: selectedCol,
       base_price_gbp: Number(basePrice),
-      regular_price_gbp: Number(regularPrice),
-      sale_price_gbp: Number(salePrice),
+      regular_price_gbp: regularPrice === '' ? null : Number(regularPrice),
+      sale_price_gbp: salePrice === '' ? null : Number(salePrice),
       description,
       featured_image_url: featuredImage,
       gallery_images: galleryImages,
       stock_status: stockStatus,
-      stock_quantity: Number(stockQty),
-      is_featured: true,
+      stock_quantity: stockQty,
+      is_featured: editingProduct?.is_featured ?? true,
       lead_time_weeks: Number(leadTime),
       acf_meta: {
+        ...editingProduct?.acf_meta,
         fabric_composition: fabricComp,
         embroidery_technique: embroideryTech,
         embroidery_hours: Number(embroideryHours),
@@ -249,7 +252,7 @@ export default function AdminProductsPage() {
         accordion_description: accDescription,
         accordion_sizing: accSizing,
         accordion_care: accCare,
-        product_highlights: [
+        product_highlights: editingProduct ? editingProduct.acf_meta?.product_highlights : [
           { highlight: `${embroideryHours}+ hours of imperial hand needlework` },
           { highlight: 'Full floating horsehair canvas construction' },
           { highlight: 'Guaranteed bespoke custom fit drafting' },
@@ -259,11 +262,22 @@ export default function AdminProductsPage() {
       updated_at: new Date().toISOString(),
     };
 
-    await saveProduct(prodToSave);
-    await loadData();
-    alert(`Product "${title}" successfully synced with database!`);
-    setShowModal(false);
-    setEditingProduct(null);
+    try {
+      const saved = await saveProduct(prodToSave);
+      setProducts(previous => editingProduct
+        ? previous.map(product => product.id === saved.id ? saved : product)
+        : [saved, ...previous]);
+      setShowModal(false);
+      setEditingProduct(null);
+      setNotice(`Saved “${title}”.`);
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
+      setFormError(code === '23505'
+        ? 'This product address is already in use. Choose another address under Product details.'
+        : 'Could not save the product. Your changes are still here. Check your connection and editing permissions, then try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -273,10 +287,10 @@ export default function AdminProductsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#162923', margin: 0 }}>
-            Master Product Database &amp; WooCommerce Editor
+            Products
           </h1>
           <p style={{ fontSize: '13px', color: '#666', marginTop: '4px' }}>
-            Manage bespoke garments, pricing tiers, ACF tailoring specs, and accordion content.
+            Add products and update their photos, prices and stock.
           </p>
         </div>
 
@@ -284,10 +298,11 @@ export default function AdminProductsPage() {
           onClick={handleOpenAdd}
           style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#162923', color: '#C9A84C', padding: '12px 22px', borderRadius: '12px', fontWeight: 700, fontSize: '13px', border: '1px solid #C9A84C', cursor: 'pointer' }}
         >
-          <Plus size={16} /> Add New Masterpiece Piece
+          <Plus size={16} /> Add product
         </button>
       </div>
 
+      {notice && <p role="status">{notice}</p>}
       {/* Products Grid Table */}
       <div style={{ background: '#FFFFFF', borderRadius: '18px', border: '1px solid #E5E0D8', overflow: 'hidden', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
@@ -295,13 +310,14 @@ export default function AdminProductsPage() {
             <tr style={{ background: '#F8F6F3', borderBottom: '2px solid #E5E0D8' }}>
               <th style={{ padding: '14px 16px' }}>Garment</th>
               <th style={{ padding: '14px 16px' }}>Collection</th>
-              <th style={{ padding: '14px 16px' }}>Base / Regular Price</th>
-              <th style={{ padding: '14px 16px' }}>Stock &amp; Lead Time</th>
-              <th style={{ padding: '14px 16px' }}>Embroidery Specs</th>
+              <th style={{ padding: '14px 16px' }}>Price / regular price</th>
+              <th style={{ padding: '14px 16px' }}>Availability</th>
+              <th style={{ padding: '14px 16px' }}>Embroidery details</th>
               <th style={{ padding: '14px 16px', textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
+            {loading && <tr><td colSpan={6}>Loading products…</td></tr>}
             {products.map((prod) => (
               <tr key={prod.id} style={{ borderBottom: '1px solid #E5E0D8' }}>
                 <td style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '14px' }}>
@@ -317,7 +333,7 @@ export default function AdminProductsPage() {
                 </td>
                 <td style={{ padding: '14px 16px' }}>
                   <span style={{ background: '#162923', color: '#C9A84C', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase' }}>
-                    {prod.collection?.tier || 'Platinum'}
+                    {INITIAL_COLLECTIONS.find(collection => collection.id === prod.collection_id)?.tier || 'Unassigned'}
                   </span>
                 </td>
                 <td style={{ padding: '14px 16px' }}>
@@ -330,7 +346,7 @@ export default function AdminProductsPage() {
                 </td>
                 <td style={{ padding: '14px 16px' }}>
                   <div style={{ fontWeight: 600, color: prod.stock_status === 'in_stock' ? '#1B5E20' : '#D97706' }}>
-                    {prod.stock_status === 'in_stock' ? `● In Stock (${prod.stock_quantity || 1} units)` : '○ Made to Order'}
+                    {prod.stock_status === 'in_stock' ? `● In Stock (${prod.stock_quantity ?? 0} units)` : prod.stock_status === 'out_of_stock' ? 'Out of stock' : 'Made to order'}
                   </div>
                   <small style={{ color: '#888' }}>{prod.lead_time_weeks} weeks lead time</small>
                 </td>
@@ -346,6 +362,7 @@ export default function AdminProductsPage() {
                     Edit
                   </button>
                   <button
+                    aria-label={`Delete ${prod.title}`}
                     onClick={() => handleDelete(prod.id)}
                     style={{ background: '#FFF5F5', color: '#C53030', border: '1px solid #FEB2B2', padding: '6px 10px', borderRadius: '8px', cursor: 'pointer' }}
                   >
@@ -367,11 +384,10 @@ export default function AdminProductsPage() {
             <div style={{ background: '#162923', color: '#FFFFFF', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: '#C9A84C' }}>
-                  {editingProduct ? `Edit Product: ${editingProduct.title}` : 'Create New Masterpiece Garment'}
+                  {editingProduct ? `Edit product — ${editingProduct.title}` : 'Add product'}
                 </h2>
-                <span style={{ fontSize: '11px', color: '#E5E0D8' }}>WooCommerce-style Full Catalog &amp; ACF Manager</span>
               </div>
-              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
+              <button aria-label="Close product editor" disabled={busy} onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
                 <X size={22} />
               </button>
             </div>
@@ -383,28 +399,28 @@ export default function AdminProductsPage() {
                 onClick={() => setActiveTab('general')}
                 style={{ padding: '14px 20px', border: 'none', borderBottom: activeTab === 'general' ? '3px solid #162923' : '3px solid transparent', background: activeTab === 'general' ? '#FFFFFF' : 'transparent', fontWeight: 700, fontSize: '13px', color: activeTab === 'general' ? '#162923' : '#666', cursor: 'pointer' }}
               >
-                1. General &amp; Pricing
+                Product details
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('acf')}
                 style={{ padding: '14px 20px', border: 'none', borderBottom: activeTab === 'acf' ? '3px solid #162923' : '3px solid transparent', background: activeTab === 'acf' ? '#FFFFFF' : 'transparent', fontWeight: 700, fontSize: '13px', color: activeTab === 'acf' ? '#162923' : '#666', cursor: 'pointer' }}
               >
-                2. ACF &amp; Fabric Specs
+                Fabric and care
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('accordions')}
                 style={{ padding: '14px 20px', border: 'none', borderBottom: activeTab === 'accordions' ? '3px solid #162923' : '3px solid transparent', background: activeTab === 'accordions' ? '#FFFFFF' : 'transparent', fontWeight: 700, fontSize: '13px', color: activeTab === 'accordions' ? '#162923' : '#666', cursor: 'pointer' }}
               >
-                3. Accordions &amp; FAQs
+                Descriptions and FAQs
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('media')}
                 style={{ padding: '14px 20px', border: 'none', borderBottom: activeTab === 'media' ? '3px solid #162923' : '3px solid transparent', background: activeTab === 'media' ? '#FFFFFF' : 'transparent', fontWeight: 700, fontSize: '13px', color: activeTab === 'media' ? '#162923' : '#666', cursor: 'pointer' }}
               >
-                4. Gallery &amp; Images
+                Photos
               </button>
             </div>
 
@@ -415,17 +431,17 @@ export default function AdminProductsPage() {
               {activeTab === 'general' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Product Title</label>
-                    <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '14px' }} />
+                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Product name</label>
+                    <input aria-label="Product name" type="text" required value={title} onChange={(e) => setTitle(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '14px' }} />
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>URL Slug</label>
-                      <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="auto-generated-from-title" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
+                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Product address</label>
+                      <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="Leave blank to use the product name" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Collection Tier</label>
+                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Collection</label>
                       <select value={collectionId} onChange={(e) => setCollectionId(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }}>
                         {INITIAL_COLLECTIONS.map(c => (
                           <option key={c.id} value={c.id}>{c.title} ({c.tier})</option>
@@ -436,23 +452,23 @@ export default function AdminProductsPage() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Base Price (GBP £)</label>
-                      <input type="number" required value={basePrice} onChange={(e) => setBasePrice(Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
+                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Selling price (£)</label>
+                      <input type="number" step="0.01" required value={basePrice} onChange={(e) => setBasePrice(Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                     </div>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Regular / Strikethrough Price (£)</label>
-                      <input type="number" value={regularPrice} onChange={(e) => setRegularPrice(Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
+                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Regular price before discount (£)</label>
+                      <input type="number" step="0.01" value={regularPrice} onChange={(e) => setRegularPrice(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                     </div>
                     <div>
                       <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Sale Price (£)</label>
-                      <input type="number" value={salePrice} onChange={(e) => setSalePrice(Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
+                      <input type="number" step="0.01" value={salePrice} onChange={(e) => setSalePrice(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                     </div>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                     <div>
                       <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Stock Status</label>
-                      <select value={stockStatus} onChange={(e: any) => setStockStatus(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }}>
+                      <select value={stockStatus} onChange={e => setStockStatus(e.target.value as Product['stock_status'])} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }}>
                         <option value="in_stock">In Stock (Ready to Ship)</option>
                         <option value="made_to_order">Made to Order</option>
                         <option value="out_of_stock">Out of Stock</option>
@@ -491,7 +507,7 @@ export default function AdminProductsPage() {
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <div>
-                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Hand Needlework Hours</label>
+                      <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Hours of hand embroidery</label>
                       <input type="number" value={embroideryHours} onChange={(e) => setEmbroideryHours(Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                     </div>
                     <div>
@@ -525,15 +541,15 @@ export default function AdminProductsPage() {
               {activeTab === 'accordions' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Accordion: Garment Description &amp; Craftsmanship</label>
+                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>How the garment is made</label>
                     <textarea rows={3} value={accDescription} onChange={(e) => setAccDescription(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                   </div>
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Accordion: Bespoke Sizing &amp; Custom Fit Guide</label>
+                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Sizing and fit guide</label>
                     <textarea rows={2} value={accSizing} onChange={(e) => setAccSizing(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                   </div>
                   <div>
-                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Accordion: Care &amp; Preservation</label>
+                    <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>How to care for the garment</label>
                     <textarea rows={2} value={accCare} onChange={(e) => setAccCare(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                   </div>
 
@@ -566,21 +582,22 @@ export default function AdminProductsPage() {
                   {/* Featured Image */}
                   <div style={{ background: '#FAF8F5', border: '1px solid #E5E0D8', borderRadius: '12px', padding: '16px' }}>
                     <label style={{ fontSize: '13px', fontWeight: 800, color: '#162923', display: 'block', marginBottom: '8px' }}>
-                      Primary Featured Image
+                      Main photo
                     </label>
                     <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
                       {featuredImage && (
                         <div style={{ position: 'relative', width: '90px', height: '115px', borderRadius: '8px', overflow: 'hidden', border: '2px solid #C9A84C', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}>
-                          <img src={featuredImage} alt="Featured Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          <img src={featuredImage} alt="Main photo preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         </div>
                       )}
                       <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                         <div style={{ display: 'flex', gap: '8px' }}>
                           <input
                             type="text"
-                            required
-                            placeholder="/uploads/2026/06/... or https://..."
+                            placeholder="Paste a photo link"
                             value={featuredImage}
+                            aria-label="Main photo link"
+                            disabled={busy}
                             onChange={(e) => setFeaturedImage(e.target.value)}
                             style={{ flex: 1, padding: '9px 12px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '12px' }}
                           />
@@ -600,18 +617,19 @@ export default function AdminProductsPage() {
                             }}
                           >
                             {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                            Upload New
+                            Upload main photo
                             <input
                               type="file"
-                              accept="image/*"
-                              onChange={handleUploadFeatured}
-                              disabled={uploading}
-                              style={{ display: 'none' }}
+                              accept={PHOTO_ACCEPT}
+                              aria-label="Upload main photo"
+                              onChange={event => handleUpload(event, true)}
+                              disabled={busy}
+                              className="photo-file-input"
                             />
                           </label>
                         </div>
                         <span style={{ fontSize: '11px', color: '#666' }}>
-                          Upload image directly from device or paste an asset path/URL.
+                          {PHOTO_HELP} You can also paste a photo link.
                         </span>
                       </div>
                     </div>
@@ -622,10 +640,10 @@ export default function AdminProductsPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                       <div>
                         <label style={{ fontSize: '13px', fontWeight: 800, color: '#162923', display: 'block' }}>
-                          Product Photo Gallery ({galleryImages.length})
+                          Gallery photos ({galleryImages.length})
                         </label>
                         <span style={{ fontSize: '11px', color: '#666' }}>
-                          High-resolution angles, embroidery close-ups &amp; lining details.
+                          Add more photos to show other angles and details.
                         </span>
                       </div>
                       <label
@@ -644,14 +662,15 @@ export default function AdminProductsPage() {
                         }}
                       >
                         {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                        Upload Photos
+                        Upload gallery photos
                         <input
                           type="file"
-                          accept="image/*"
+                          accept={PHOTO_ACCEPT}
                           multiple
-                          onChange={handleUploadGallery}
-                          disabled={uploading}
-                          style={{ display: 'none' }}
+                          aria-label="Upload gallery photos"
+                          onChange={event => handleUpload(event, false)}
+                          disabled={busy}
+                          className="photo-file-input"
                         />
                       </label>
                     </div>
@@ -660,7 +679,7 @@ export default function AdminProductsPage() {
                     <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '14px', minHeight: '80px', padding: '10px', background: '#fff', borderRadius: '8px', border: '1px dashed #DDD7CD' }}>
                       {galleryImages.length === 0 ? (
                         <div style={{ width: '100%', textAlign: 'center', padding: '16px', color: '#999', fontSize: '12px' }}>
-                          No gallery images uploaded yet. Click "Upload Photos" above or paste URLs below.
+                          No gallery photos yet.
                         </div>
                       ) : (
                         galleryImages.map((img, idx) => (
@@ -680,7 +699,7 @@ export default function AdminProductsPage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveGalleryImage(idx)}
-                              title="Delete photo"
+                              title="Remove photo from gallery"
                               style={{
                                 position: 'absolute',
                                 top: '4px',
@@ -710,7 +729,7 @@ export default function AdminProductsPage() {
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <input
                         type="text"
-                        placeholder="Or paste image URL (/uploads/2026/06/...)"
+                        placeholder="Paste a gallery photo link"
                         value={newGalleryUrl}
                         onChange={(e) => setNewGalleryUrl(e.target.value)}
                         style={{ flex: 1, padding: '8px 12px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '12px' }}
@@ -720,17 +739,25 @@ export default function AdminProductsPage() {
                         onClick={handleAddGalleryImage}
                         style={{ padding: '8px 16px', background: '#162923', color: '#fff', borderRadius: '8px', fontSize: '12px', fontWeight: 700, border: 'none', cursor: 'pointer' }}
                       >
-                        Add URL
+                        Add photo link
                       </button>
                     </div>
                   </div>
                 </div>
               )}
 
+              <div aria-live="polite">
+                {uploading || photoStatus}
+              </div>
+              {photoErrors.length > 0 && (
+                <ul role="alert">{photoErrors.map((error, index) => <li key={index}>{error}</li>)}</ul>
+              )}
+              {formError && <p role="alert">{formError}</p>}
+
               {/* Modal Footer */}
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #E5E0D8' }}>
-                <button type="button" onClick={() => setShowModal(false)} style={{ padding: '12px 24px', borderRadius: '12px', border: '1px solid #E5E0D8', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
-                <button type="submit" style={{ padding: '12px 32px', borderRadius: '12px', background: '#162923', color: '#C9A84C', fontWeight: 800, border: 'none', cursor: 'pointer' }}>Save &amp; Publish</button>
+                <button type="button" disabled={busy} onClick={() => setShowModal(false)} style={{ padding: '12px 24px', borderRadius: '12px', border: '1px solid #E5E0D8', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
+                <button type="submit" disabled={busy} style={{ padding: '12px 32px', borderRadius: '12px', background: '#162923', color: '#C9A84C', fontWeight: 800, border: 'none', cursor: 'pointer' }}>{saving ? 'Saving…' : 'Save product'}</button>
               </div>
             </form>
 

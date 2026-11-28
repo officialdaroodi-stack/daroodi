@@ -75,10 +75,10 @@ export default function OrderDetailPage() {
     return (
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
         <Link href="/admin/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--green-700)', fontWeight: 600, marginBottom: '20px' }}>
-          <ArrowLeft size={16} /> Back to Orders Pipeline
+          <ArrowLeft size={16} /> Back to orders
         </Link>
         <div style={{ padding: '40px', textAlign: 'center', color: 'var(--slate-500)' }}>
-          Loading order specification sheet…
+          Loading order…
         </div>
       </div>
     );
@@ -88,7 +88,7 @@ export default function OrderDetailPage() {
     return (
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
         <Link href="/admin/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--green-700)', fontWeight: 600, marginBottom: '20px' }}>
-          <ArrowLeft size={16} /> Back to Orders Pipeline
+          <ArrowLeft size={16} /> Back to orders
         </Link>
         <div style={{ padding: '40px', textAlign: 'center', color: 'var(--slate-500)' }}>
           Order not found.
@@ -100,13 +100,13 @@ export default function OrderDetailPage() {
   return (
     <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
       <Link href="/admin/orders" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--green-700)', fontWeight: 600, marginBottom: '20px' }}>
-        <ArrowLeft size={16} /> Back to Orders Pipeline
+        <ArrowLeft size={16} /> Back to orders
       </Link>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' }}>
         <div>
           <span style={{ fontSize: '0.75rem', color: 'var(--slate-500)', fontWeight: 700, textTransform: 'uppercase' }}>
-            ORDER SPECIFICATION SHEET
+            Order details
           </span>
           <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>{order.order_number}</h1>
         </div>
@@ -134,7 +134,7 @@ export default function OrderDetailPage() {
         <div style={{ background: 'var(--white)', padding: '24px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--cream-300)', boxShadow: 'var(--shadow-3d-card)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', color: 'var(--green-900)' }}>
             <User size={20} />
-            <h3 style={{ fontSize: '1.1rem' }}>Client Information</h3>
+            <h3 style={{ fontSize: '1.1rem' }}>Customer details</h3>
           </div>
           <p><strong>{order.shipping_address.full_name}</strong></p>
           <p style={{ fontSize: '0.85rem', color: 'var(--slate-600)', marginTop: '4px' }}>{order.shipping_address.email}</p>
@@ -148,7 +148,7 @@ export default function OrderDetailPage() {
         <div style={{ background: 'var(--white)', padding: '24px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--cream-300)', boxShadow: 'var(--shadow-3d-card)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', color: 'var(--green-900)' }}>
             <CreditCard size={20} />
-            <h3 style={{ fontSize: '1.1rem' }}>Financial Summary</h3>
+            <h3 style={{ fontSize: '1.1rem' }}>Payment details</h3>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem' }}>
             <span>Payment Method</span>
@@ -170,7 +170,7 @@ export default function OrderDetailPage() {
         <div style={{ background: 'var(--white)', padding: '30px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--cream-300)', boxShadow: 'var(--shadow-3d-card)', marginBottom: '32px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '20px', color: 'var(--green-900)' }}>
             <Scissors size={22} color="var(--green-700)" />
-            <h2 style={{ fontSize: '1.3rem' }}>Master Cutter Measurement Specifications (Inches)</h2>
+            <h2 style={{ fontSize: '1.3rem' }}>Measurements (inches)</h2>
           </div>
 
           <div className="measurement-grid">
@@ -182,12 +182,12 @@ export default function OrderDetailPage() {
             <div className="measurement-item"><span className="measurement-key">Jacket Length</span><span className="measurement-val">{order.measurements.jacket_length}&quot;</span></div>
             <div className="measurement-item"><span className="measurement-key">Neck</span><span className="measurement-val">{order.measurements.neck || 16}&quot;</span></div>
             <div className="measurement-item"><span className="measurement-key">Height</span><span className="measurement-val">{order.measurements.height_ft || 'N/A'}</span></div>
-            <div className="measurement-item"><span className="measurement-key">Fit Silhouette</span><span className="measurement-val" style={{ textTransform: 'capitalize' }}>{order.measurements.fit_preference}</span></div>
+            <div className="measurement-item"><span className="measurement-key">Fit</span><span className="measurement-val" style={{ textTransform: 'capitalize' }}>{order.measurements.fit_preference}</span></div>
           </div>
 
           {order.measurements.special_notes && (
             <div style={{ marginTop: '20px', padding: '16px', background: 'var(--cream-50)', borderRadius: '8px', border: '1px solid var(--cream-300)' }}>
-              <strong>Client Tailoring Notes:</strong>
+              <strong>Customer notes</strong>
               <p style={{ marginTop: '4px', fontSize: '0.9rem', color: 'var(--slate-700)' }}>{order.measurements.special_notes}</p>
             </div>
           )}

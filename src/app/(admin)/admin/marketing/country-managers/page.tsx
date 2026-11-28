@@ -65,7 +65,7 @@ export default function CountryManagersPage() {
 
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        alert(`Failed to create country head: ${json.error || res.statusText}`);
+        alert(`Could not add the country manager: ${json.error || res.statusText}`);
         return;
       }
 
@@ -79,7 +79,7 @@ export default function CountryManagersPage() {
 
       await loadUsers();
     } catch (err: any) {
-      alert(`Failed to create country head: ${err?.message || 'Network error'}`);
+      alert(`Could not add the country manager: ${err?.message || 'Network error'}`);
     }
   };
 
@@ -87,14 +87,14 @@ export default function CountryManagersPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Country Sales Heads & Regional Networks</h1>
+          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Sales team</h1>
           <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-            Marketing Admin oversees national sales heads who recruit regional, state, and provincial sales agents.
+            Manage country sales managers and see the agents on each team.
           </p>
         </div>
 
         <button onClick={() => setShowAddModal(true)} className="btn-3d-primary" style={{ padding: '10px 20px', fontSize: '0.88rem' }}>
-          <UserPlus size={18} /> Appoint Country Sales Head
+          <UserPlus size={18} /> Add country manager
         </button>
       </div>
 
@@ -111,9 +111,9 @@ export default function CountryManagersPage() {
             fontSize: '0.88rem',
           }}
         >
-          <strong>Created Country Sales Head for {successMessage.country}: {successMessage.name}.</strong>
+          <strong>Added a sales manager for {successMessage.country}: {successMessage.name}.</strong>
           <div style={{ marginTop: '6px', fontSize: '0.82rem' }}>
-            Share these temporary login credentials with the new country head:
+            Share these sign-in details with the new manager.
           </div>
           <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
             <code style={{ background: '#FFFFFF', border: '1px solid #1B5E20', padding: '4px 10px', borderRadius: '6px', color: '#162923' }}>
@@ -163,7 +163,7 @@ export default function CountryManagersPage() {
 
               <div style={{ borderTop: '1px solid var(--cream-200)', paddingTop: '14px', marginTop: '14px' }}>
                 <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--slate-700)', marginBottom: '8px' }}>
-                  Recruited Regional Agents ({recruitedAgents.length}):
+                  Regional agents ({recruitedAgents.length}):
                 </div>
                 {recruitedAgents.map((ra) => (
                   <div key={ra.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', padding: '4px 0', color: 'var(--slate-600)' }}>
@@ -178,13 +178,13 @@ export default function CountryManagersPage() {
 
         {countryManagers.length === 0 && !loading && (
           <div style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem', background: 'var(--white)', border: '1px dashed var(--cream-300)', borderRadius: 'var(--radius-lg)' }}>
-            No country sales heads yet. Click <strong>Appoint Country Sales Head</strong> to add one.
+            No country managers yet. Click <strong>Add country manager</strong> to add one.
           </div>
         )}
 
         {loading && (
           <div style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-            Loading country sales heads…
+            Loading country managers…
           </div>
         )}
       </div>
@@ -193,7 +193,7 @@ export default function CountryManagersPage() {
       {showAddModal && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 36, 30, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px' }}>
           <div style={{ background: 'var(--white)', padding: '32px', borderRadius: 'var(--radius-xl)', maxWidth: '500px', width: '100%', boxShadow: '0 20px 50px rgba(0,0,0,0.2)' }}>
-            <h2 style={{ fontSize: '1.6rem', color: 'var(--green-900)', marginBottom: '20px' }}>Appoint Country Sales Head</h2>
+            <h2 style={{ fontSize: '1.6rem', color: 'var(--green-900)', marginBottom: '20px' }}>Add country manager</h2>
 
             <form onSubmit={handleCreateCountryManager} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
@@ -221,7 +221,7 @@ export default function CountryManagersPage() {
               </div>
 
               <div>
-                <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Initial Password</label>
+                <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Temporary password</label>
                 <input
                   type="text"
                   placeholder="Leave blank to auto-generate a temporary password"
@@ -249,7 +249,7 @@ export default function CountryManagersPage() {
 
               <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                 <button type="submit" className="btn-3d-primary" style={{ flex: 1, padding: '12px', justifyContent: 'center' }}>
-                  Authorize Country Head
+                  Create account
                 </button>
                 <button
                   type="button"

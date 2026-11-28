@@ -65,7 +65,7 @@ git push origin main
 ### Step 2: Supabase Setup
 1. Create a new project on [Supabase.com](https://supabase.com).
 2. Go to the **SQL Editor** in your Supabase dashboard.
-3. Copy the contents of `supabase/migrations/001_initial_schema.sql` and run the query.
+3. For a new project, run the SQL files in `supabase/migrations/` in number order. For an existing store with migrations 001–003 applied, run `004_product_photos.sql` and `005_staff_profile_access.sql`. They set up the public `products` photo bucket, enable staff photo uploads and product saves, and restore staff role checks.
 
 ### Step 3: 1-Click Vercel Deployment
 1. Go to [Vercel.com](https://vercel.com) and click **"New Project"**.

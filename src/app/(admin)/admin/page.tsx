@@ -2,23 +2,17 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AuthUser } from '@/lib/auth';
-import { getProducts } from '@/lib/db/products';
 import { getOrders } from '@/lib/db/orders';
-import { Order, Product } from '@/lib/types';
-import { getRoleDisplayName } from '@/lib/rbac';
+import { Order } from '@/lib/types';
 import {
   DollarSign,
   ShoppingBag,
   Scissors,
   TrendingUp,
-  ArrowRight,
 } from 'lucide-react';
 
 export default function AdminDashboardOverview() {
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,15 +20,8 @@ export default function AdminDashboardOverview() {
 
     async function load() {
       try {
-        const [meRes, ordersData, productsData] = await Promise.all([
-          fetch('/api/auth/me', { cache: 'no-store' }).then((r) => r.json()),
-          getOrders(),
-          getProducts(),
-        ]);
-        if (cancelled) return;
-        setCurrentUser(meRes.user || null);
-        setOrders(ordersData);
-        setProducts(productsData);
+        const ordersData = await getOrders();
+        if (!cancelled) setOrders(ordersData);
       } catch (err) {
         console.error('Failed to load admin overview data:', err);
       } finally {
@@ -48,14 +35,10 @@ export default function AdminDashboardOverview() {
     };
   }, []);
 
-  const role = currentUser?.role || 'super_admin';
-
   // Calculate Metrics
   const totalRevenue = orders.reduce((acc, o) => acc + (o.grand_total || 0), 0);
   const inTailoringCount = orders.filter((o) => o.status === 'in_tailoring').length;
-  // Pending payouts: no commission data wired up yet — show count of pending orders as a proxy
-  const pendingPayoutCount = orders.filter((o) => o.status === 'pending').length;
-  const hasPendingPayouts = pendingPayoutCount > 0;
+  const pendingOrders = orders.filter(order => order.status === 'pending').length;
 
   return (
     <div>
@@ -76,23 +59,20 @@ export default function AdminDashboardOverview() {
         }}
       >
         <div>
-          <span style={{ color: 'var(--gold-500)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-            OPERATIONAL COMMAND CENTER
-          </span>
           <h1 style={{ fontSize: '2rem', color: '#fff', margin: '6px 0' }}>
-            {getRoleDisplayName(role)} Workspace
+            Dashboard
           </h1>
           <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem' }}>
-            Connected to Supabase PostgreSQL Database · All systems operational.
+            View sales, check recent orders and manage products.
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
           <Link href="/admin/orders" className="btn-3d-secondary" style={{ padding: '10px 18px', fontSize: '0.85rem' }}>
-            Inspect Orders
+            View orders
           </Link>
           <Link href="/admin/products" className="btn-3d-secondary" style={{ padding: '10px 18px', fontSize: '0.85rem' }}>
-            Manage Catalog
+            Manage products
           </Link>
         </div>
       </div>
@@ -115,7 +95,7 @@ export default function AdminDashboardOverview() {
           </div>
           <div>
             <div className="stat-value">{orders.length}</div>
-            <div className="stat-label">Active Orders</div>
+            <div className="stat-label">Total orders</div>
           </div>
         </div>
 
@@ -125,7 +105,7 @@ export default function AdminDashboardOverview() {
           </div>
           <div>
             <div className="stat-value">{inTailoringCount}</div>
-            <div className="stat-label">Atelier Tailoring Queue</div>
+            <div className="stat-label">Orders in tailoring</div>
           </div>
         </div>
 
@@ -135,10 +115,10 @@ export default function AdminDashboardOverview() {
           </div>
           <div>
             <div className="stat-value">
-              {hasPendingPayouts ? `${pendingPayoutCount}` : '£0'}
+              {pendingOrders}
             </div>
             <div className="stat-label">
-              {hasPendingPayouts ? 'Pending Payouts (Orders)' : 'Pending Payouts · No payouts yet'}
+              Pending orders
             </div>
           </div>
         </div>
@@ -147,9 +127,9 @@ export default function AdminDashboardOverview() {
       {/* Recent Orders Processing Table */}
       <div className="data-card">
         <div className="data-card-header">
-          <h2 className="data-card-title">Live Atelier Orders Pipeline</h2>
+          <h2 className="data-card-title">Recent orders</h2>
           <Link href="/admin/orders" className="btn-3d-secondary" style={{ padding: '6px 14px', fontSize: '0.78rem' }}>
-            View Full Pipeline →
+            View all orders →
           </Link>
         </div>
 
@@ -158,8 +138,8 @@ export default function AdminDashboardOverview() {
             <thead>
               <tr>
                 <th>Order Number</th>
-                <th>Client / Agent</th>
-                <th>Garment / Sizing</th>
+                <th>Customer or agent</th>
+                <th>Product and size</th>
                 <th>Total (£)</th>
                 <th>Status</th>
                 <th>Payment</th>
@@ -170,7 +150,7 @@ export default function AdminDashboardOverview() {
               {loading ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--slate-500)' }}>
-                    Loading live order pipeline…
+                    Loading orders…
                   </td>
                 </tr>
               ) : orders.length === 0 ? (
@@ -215,7 +195,7 @@ export default function AdminDashboardOverview() {
                         className="btn-3d-secondary"
                         style={{ padding: '6px 12px', fontSize: '0.75rem' }}
                       >
-                        Inspect Spec
+                        View order
                       </Link>
                     </td>
                   </tr>

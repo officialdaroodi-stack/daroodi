@@ -107,10 +107,10 @@ export default function FinanceOverviewPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#162923', margin: 0 }}>
-            Financial Performance &amp; Revenue Analytics
+            Sales and profit
           </h1>
           <p style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>
-            Real-time atelier P&amp;L, net profit margins, and global partner disbursements.
+            Review sales, costs and partner payments.
           </p>
         </div>
 
@@ -119,13 +119,13 @@ export default function FinanceOverviewPage() {
             onClick={handleExport}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 18px', borderRadius: '10px', background: '#FFFFFF', border: '1px solid #E5E0D8', color: '#162923', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}
           >
-            <Download size={15} /> Export P&amp;L Report
+            <Download size={15} /> Export profit and loss report
           </button>
           <Link
             href="/admin/finance/payouts"
             style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '10px 20px', borderRadius: '10px', background: '#162923', color: '#C9A84C', textDecoration: 'none', fontWeight: 700, fontSize: '13px' }}
           >
-            Commission Approvals ({pendingApprovals.length}) →
+            Commission payments ({pendingApprovals.length}) →
           </Link>
         </div>
       </div>
@@ -133,7 +133,7 @@ export default function FinanceOverviewPage() {
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '24px' }}>
         <div style={{ background: '#FFFFFF', padding: '20px', borderRadius: '16px', border: '1px solid #E5E0D8', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
-          <span style={{ fontSize: '11px', color: '#888', fontWeight: 700, textTransform: 'uppercase' }}>Gross Revenue (YTD)</span>
+          <span style={{ fontSize: '11px', color: '#888', fontWeight: 700, textTransform: 'uppercase' }}>Sales this year</span>
           <div style={{ fontSize: '26px', fontWeight: 800, color: '#162923', margin: '6px 0 2px' }}>£102,100</div>
           <span style={{ fontSize: '12px', color: '#1B5E20', fontWeight: 700 }}>+34.8% vs last quarter</span>
         </div>
@@ -151,7 +151,7 @@ export default function FinanceOverviewPage() {
         </div>
 
         <div style={{ background: '#FFFFFF', padding: '20px', borderRadius: '16px', border: '1px solid #E5E0D8', boxShadow: '0 4px 12px rgba(0,0,0,0.03)' }}>
-          <span style={{ fontSize: '11px', color: '#888', fontWeight: 700, textTransform: 'uppercase' }}>Disbursed Payouts</span>
+          <span style={{ fontSize: '11px', color: '#888', fontWeight: 700, textTransform: 'uppercase' }}>Paid out</span>
           <div style={{ fontSize: '26px', fontWeight: 800, color: '#162923', margin: '6px 0 2px' }}>£{totalDisbursed.toFixed(2)}</div>
           <span style={{ fontSize: '12px', color: '#1B5E20', fontWeight: 700 }}>✓ All accounts cleared</span>
         </div>
@@ -165,7 +165,7 @@ export default function FinanceOverviewPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
             <div>
               <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#162923', margin: 0 }}>Monthly Revenue vs Net Profit</h2>
-              <span style={{ fontSize: '12px', color: '#888' }}>Real-time atelier revenue curve with 24k gold accents</span>
+              <span style={{ fontSize: '12px', color: '#888' }}>Monthly figures (£)</span>
             </div>
             <div style={{ display: 'flex', gap: '14px', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
@@ -235,8 +235,8 @@ export default function FinanceOverviewPage() {
         {/* Cost & Margin Breakdown */}
         <div style={{ background: '#FFFFFF', padding: '24px', borderRadius: '20px', border: '1px solid #E5E0D8', boxShadow: '0 4px 14px rgba(0,0,0,0.03)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
-            <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#162923', margin: 0 }}>Garment Margin Breakdown</h2>
-            <span style={{ fontSize: '12px', color: '#888' }}>Unit economics of bespoke haute couture</span>
+            <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#162923', margin: 0 }}>Profit and cost per garment</h2>
+            <span style={{ fontSize: '12px', color: '#888' }}>Average share of each sale</span>
 
             <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
@@ -292,20 +292,20 @@ export default function FinanceOverviewPage() {
       {/* Payouts Ledger Table */}
       <div style={{ background: '#FFFFFF', borderRadius: '20px', border: '1px solid #E5E0D8', overflow: 'hidden', boxShadow: '0 4px 14px rgba(0,0,0,0.03)' }}>
         <div style={{ padding: '18px 24px', borderBottom: '1px solid #E5E0D8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#162923', margin: 0 }}>Completed Salary &amp; Commission Dispatches</h2>
+          <h2 style={{ fontSize: '16px', fontWeight: 800, color: '#162923', margin: 0 }}>Salary and commission payments</h2>
           <span style={{ fontSize: '12px', color: '#888' }}>Verified banking transactions</span>
         </div>
 
         {payouts.length === 0 ? (
           <div style={{ padding: '32px 24px', color: '#888', fontSize: '13px', textAlign: 'center' }}>
-            No payouts have been disbursed yet.
+            No payments yet.
           </div>
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
             <thead>
               <tr style={{ background: '#F8F6F3', borderBottom: '1px solid #E5E0D8' }}>
                 <th style={{ padding: '12px 20px' }}>Recipient / Account</th>
-                <th style={{ padding: '12px 20px' }}>Disbursed Amount</th>
+                <th style={{ padding: '12px 20px' }}>Amount paid</th>
                 <th style={{ padding: '12px 20px' }}>Channel</th>
                 <th style={{ padding: '12px 20px' }}>Transaction Ref</th>
                 <th style={{ padding: '12px 20px' }}>Authorized By</th>

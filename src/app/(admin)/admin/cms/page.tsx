@@ -37,7 +37,7 @@ export default function AdminCMSPage() {
     await loadData();
     setAnsweringQId(null);
     setAnswerDraft('');
-    alert('Answer published and synced to product page!');
+    alert('Your answer is on the product page.');
   };
 
   return (
@@ -46,10 +46,10 @@ export default function AdminCMSPage() {
       {/* Header */}
       <div style={{ marginBottom: '24px' }}>
         <h1 style={{ fontSize: '24px', fontWeight: 800, color: '#162923', margin: 0 }}>
-          Reviews &amp; Q&amp;A Moderation
+          Reviews and questions
         </h1>
         <p style={{ color: '#666', fontSize: '13px', marginTop: '4px' }}>
-          Moderate verified client reviews and answer atelier tailoring questions.
+          Approve or reject customer reviews and answer product questions.
         </p>
       </div>
 
@@ -85,13 +85,13 @@ export default function AdminCMSPage() {
           onClick={() => setActiveSubTab('reviews')}
           style={{ padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', border: '1px solid #162923', background: activeSubTab === 'reviews' ? '#162923' : '#fff', color: activeSubTab === 'reviews' ? '#C9A84C' : '#162923', cursor: 'pointer' }}
         >
-          ★ Verified Client Reviews ({reviews.length})
+          Customer reviews ({reviews.length})
         </button>
         <button
           onClick={() => setActiveSubTab('qna')}
           style={{ padding: '10px 20px', borderRadius: '10px', fontWeight: 700, fontSize: '13px', border: '1px solid #162923', background: activeSubTab === 'qna' ? '#162923' : '#fff', color: activeSubTab === 'qna' ? '#C9A84C' : '#162923', cursor: 'pointer' }}
         >
-          💬 Product Inquiries &amp; Q&amp;A ({questions.length})
+          Product questions ({questions.length})
         </button>
       </div>
 
@@ -101,7 +101,7 @@ export default function AdminCMSPage() {
           {reviews.length === 0 ? (
             <div style={{ background: '#fff', padding: '32px', borderRadius: '16px', textAlign: 'center', border: '1px solid #E5E0D8' }}>
               <Star size={32} color="#C9A84C" style={{ margin: '0 auto 10px' }} />
-              <p style={{ color: '#666', fontSize: '14px' }}>No pending client reviews awaiting moderation.</p>
+              <p style={{ color: '#666', fontSize: '14px' }}>No reviews waiting for approval.</p>
             </div>
           ) : (
             reviews.map((r) => (
@@ -130,7 +130,7 @@ export default function AdminCMSPage() {
           {questions.length === 0 ? (
             <div style={{ background: '#fff', padding: '32px', borderRadius: '16px', textAlign: 'center', border: '1px solid #E5E0D8' }}>
               <MessageCircle size={32} color="#162923" style={{ margin: '0 auto 10px' }} />
-              <p style={{ color: '#666', fontSize: '14px' }}>No unanswered client questions at this moment.</p>
+              <p style={{ color: '#666', fontSize: '14px' }}>All questions have been answered.</p>
             </div>
           ) : (
             questions.map((q) => (

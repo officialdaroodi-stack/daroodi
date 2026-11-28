@@ -76,18 +76,18 @@ export function canEditCMS(role: UserRole | undefined): boolean {
 
 export function getRoleDisplayName(role: UserRole): string {
   const map: Record<UserRole, string> = {
-    super_admin: '👑 Super Admin',
-    admin: '🛡️ Admin',
-    dev_frontend: '🎨 Frontend / CMS Dev',
-    dev_backend: '⚙️ Backend System Dev',
-    product_manager: '🛍️ Product Manager',
-    product_editor: '✏️ Product Editor',
-    order_checker: '🔍 Order Checker',
-    finance_manager: '💰 Finance Manager',
-    marketing_admin: '📢 Marketing Admin',
-    country_sales_manager: '🗺️ Country Sales Head',
-    regional_sales_agent: '📍 Regional Sales Agent',
-    customer: '👤 Customer',
+    super_admin: 'Super admin',
+    admin: 'Admin',
+    dev_frontend: 'Website developer',
+    dev_backend: 'Backend developer',
+    product_manager: 'Product manager',
+    product_editor: 'Product editor',
+    order_checker: 'Order reviewer',
+    finance_manager: 'Finance manager',
+    marketing_admin: 'Marketing admin',
+    country_sales_manager: 'Country sales manager',
+    regional_sales_agent: 'Regional sales agent',
+    customer: 'Customer',
   };
   return map[role] || role;
 }

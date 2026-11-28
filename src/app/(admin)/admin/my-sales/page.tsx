@@ -59,13 +59,13 @@ export default function MySalesPartnerPage() {
     <div>
       <div style={{ marginBottom: '28px' }}>
         <span style={{ color: 'var(--green-700)', fontSize: '0.8rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-          PARTNER & SALES PORTAL
+          My commissions
         </span>
         <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)', marginTop: '4px' }}>
           Welcome, {currentUser?.full_name}
         </h1>
         <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-          Assigned Territory: <strong>Global / HQ</strong> · Base Commission Rate: <strong>15%</strong>
+          Sales region: <strong>Global / HQ</strong> · Commission rate: <strong>15%</strong>
         </p>
       </div>
 
@@ -77,7 +77,7 @@ export default function MySalesPartnerPage() {
           </div>
           <div>
             <div className="stat-value">£{approvedEarned.toFixed(2)}</div>
-            <div className="stat-label">Available for Payout</div>
+            <div className="stat-label">Available to withdraw</div>
           </div>
         </div>
 
@@ -87,7 +87,7 @@ export default function MySalesPartnerPage() {
           </div>
           <div>
             <div className="stat-value">£{totalEarned.toFixed(2)}</div>
-            <div className="stat-label">Lifetime Commissions</div>
+            <div className="stat-label">Total commissions</div>
           </div>
         </div>
 
@@ -97,14 +97,14 @@ export default function MySalesPartnerPage() {
           </div>
           <div>
             <div className="stat-value">{myCommissions.length}</div>
-            <div className="stat-label">Referred Bespoke Orders</div>
+            <div className="stat-label">Orders from referrals</div>
           </div>
         </div>
       </div>
 
       {/* Referral Link Card */}
       <div style={{ background: 'var(--white)', padding: '24px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--cream-300)', boxShadow: 'var(--shadow-3d-card)', marginBottom: '32px' }}>
-        <h3 style={{ fontSize: '1.15rem', color: 'var(--green-900)', marginBottom: '8px' }}>Your Personal Partner Link</h3>
+        <h3 style={{ fontSize: '1.15rem', color: 'var(--green-900)', marginBottom: '8px' }}>Your referral link</h3>
         <p style={{ fontSize: '0.85rem', color: 'var(--slate-600)', marginBottom: '14px' }}>
           Share this link with your private clients. Any orders placed will automatically credit your account.
         </p>
@@ -129,7 +129,7 @@ export default function MySalesPartnerPage() {
             <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.85rem' }}>Direct bank wire transfer to your linked account.</p>
           </div>
           <button onClick={handleRequestPayout} className="btn-3d-secondary" style={{ background: '#fff', color: 'var(--green-900)', border: 'none' }}>
-            Request Payout Transfer →
+            Request payment →
           </button>
         </div>
       )}

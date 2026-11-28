@@ -42,25 +42,25 @@ export default function PayoutApprovalsPage() {
   return (
     <div>
       <Link href="/admin/finance" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', color: 'var(--green-700)', fontWeight: 600, marginBottom: '20px' }}>
-        <ArrowLeft size={16} /> Back to Finance Overview
+        <ArrowLeft size={16} /> Back to sales and profit
       </Link>
 
       <div style={{ marginBottom: '28px' }}>
-        <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Partner Commission Approvals</h1>
+        <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Commission payments</h1>
         <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-          Authorize regional agent sales commissions and country head override payouts into partner bank accounts.
+          Review partner commissions and approve payments.
         </p>
       </div>
 
       <div className="data-card">
         <div className="data-card-header">
-          <h2 className="data-card-title">Commission Ledger ({commissions.length})</h2>
+          <h2 className="data-card-title">Commissions ({commissions.length})</h2>
         </div>
 
         <div style={{ overflowX: 'auto' }}>
           {loading ? (
             <div style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-              Loading commission ledger…
+              Loading commissions…
             </div>
           ) : commissions.length === 0 ? (
             <div style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem' }}>
@@ -77,7 +77,7 @@ export default function PayoutApprovalsPage() {
                   <th>Rate (%)</th>
                   <th>Commission (£)</th>
                   <th>Status</th>
-                  <th>Approval Actions</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +123,7 @@ export default function PayoutApprovalsPage() {
                             className="btn-3d-primary"
                             style={{ padding: '6px 12px', fontSize: '0.75rem', gap: '4px' }}
                           >
-                            <Check size={14} /> Allow Payout
+                            <Check size={14} /> Approve payment
                           </button>
                           <button
                             onClick={() => handleAction(comm.id, 'rejected')}

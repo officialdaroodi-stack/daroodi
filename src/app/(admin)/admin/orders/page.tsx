@@ -75,9 +75,9 @@ export default function AdminOrdersPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Atelier Order Fulfillment & Tailoring</h1>
+          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Orders</h1>
           <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-            Track garment lifecycles from paper pattern drafting to bullion stitching and DHL dispatch.
+            Check measurements, track progress and update order status.
           </p>
         </div>
 
@@ -99,19 +99,19 @@ export default function AdminOrdersPage() {
       {/* Orders Table */}
       <div className="data-card">
         <div className="data-card-header">
-          <h2 className="data-card-title">Active Orders Pipeline ({filteredOrders.length})</h2>
+          <h2 className="data-card-title">Orders ({filteredOrders.length})</h2>
         </div>
 
         <div style={{ overflowX: 'auto' }}>
           <table className="admin-table">
             <thead>
               <tr>
-                <th>Order Ref</th>
-                <th>Client Details</th>
-                <th>Piece & Sizing</th>
+                <th>Order number</th>
+                <th>Customer</th>
+                <th>Product and size</th>
                 <th>Custom Measurements</th>
                 <th>Total (£)</th>
-                <th>Status Modifier</th>
+                <th>Order status</th>
                 <th>Action</th>
               </tr>
             </thead>
@@ -119,7 +119,7 @@ export default function AdminOrdersPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--slate-500)' }}>
-                    Loading orders from Supabase…
+                    Loading orders…
                   </td>
                 </tr>
               ) : filteredOrders.length === 0 ? (
@@ -189,7 +189,7 @@ export default function AdminOrdersPage() {
                         className="btn-3d-secondary"
                         style={{ padding: '6px 12px', fontSize: '0.75rem' }}
                       >
-                        <Eye size={14} /> Full Spec
+                        <Eye size={14} /> View order
                       </Link>
                     </td>
                   </tr>

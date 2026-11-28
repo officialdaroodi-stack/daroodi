@@ -31,21 +31,21 @@ export default function MarketingOverviewPage() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Marketing & Global Affiliate Hub</h1>
+          <h1 style={{ fontSize: '2.2rem', color: 'var(--green-900)' }}>Campaigns</h1>
           <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem' }}>
-            Empower country sales heads and regional agents with branded assets, video reels, and referral tracking.
+            Find campaign materials to share with your sales team.
           </p>
         </div>
 
         <Link href="/admin/marketing/country-managers" className="btn-3d-primary" style={{ padding: '10px 20px', fontSize: '0.88rem' }}>
-          <Users size={18} /> Manage Country Heads & Agents →
+          <Users size={18} /> View sales team →
         </Link>
       </div>
 
       {/* Campaign Asset Center */}
       <div className="data-card">
         <div className="data-card-header">
-          <h2 className="data-card-title">Live Marketing Campaigns & Video Assets</h2>
+          <h2 className="data-card-title">Campaign materials</h2>
         </div>
 
         <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -78,7 +78,7 @@ export default function MarketingOverviewPage() {
                   className="btn-3d-secondary"
                   style={{ padding: '8px 14px', fontSize: '0.82rem', gap: '6px' }}
                 >
-                  <Copy size={14} /> Copy Asset Link
+                  <Copy size={14} /> Copy link
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(`Check out Daroodi's latest bespoke collection: ${camp.shareUrl}`)}`}

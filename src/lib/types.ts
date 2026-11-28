@@ -129,8 +129,8 @@ export interface Product {
   tags?: string[];
   sku?: string;
   base_price_gbp: number;
-  regular_price_gbp?: number;
-  sale_price_gbp?: number;
+  regular_price_gbp?: number | null;
+  sale_price_gbp?: number | null;
   description: string;
   featured_image_url: string;
   gallery_images: string[];
