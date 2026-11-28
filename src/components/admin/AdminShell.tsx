@@ -294,7 +294,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
             <span style={{ fontSize: '0.78rem', color: 'var(--slate-500)', marginLeft: '8px' }}>({user.email})</span>
           </div>
           <div className="topbar-user">
-            <Link href="/account" className="btn-3d-secondary" style={{ padding: '6px 14px', fontSize: '0.78rem' }}>
+            <Link href="/admin/profile" className="btn-3d-secondary" style={{ padding: '6px 14px', fontSize: '0.78rem' }}>
               My Account
             </Link>
           </div>

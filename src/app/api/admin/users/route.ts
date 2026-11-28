@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   const auth = await authorizeStaff();
   if ('error' in auth) return NextResponse.json(auth, { status: auth.status });
 
-  let body: { email?: string; password?: string; full_name?: string; role?: UserRole };
+  let body: { email?: string; password?: string; full_name?: string; role?: UserRole; assigned_country?: string };
   try {
     body = await req.json();
   } catch {
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const user = await createAuthUser({ email, password, full_name, role });
+    const user = await createAuthUser({ email, password, full_name, role, assigned_country: body.assigned_country?.trim() });
     return NextResponse.json({ user: { id: user.id, email: user.email } });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to create user' }, { status: 500 });

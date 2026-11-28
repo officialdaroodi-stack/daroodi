@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getOrderById, updateOrderStatus } from '@/lib/db/orders';
+import { createClient } from '@/lib/supabase/client';
+import { canManageFinance } from '@/lib/rbac';
 import { Order, OrderStatus } from '@/lib/types';
 import { ArrowLeft, Scissors, User, CreditCard } from 'lucide-react';
 
@@ -16,6 +18,9 @@ export default function OrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [currentStatus, setCurrentStatus] = useState<OrderStatus>('pending');
   const [saving, setSaving] = useState(false);
+  const [canRecordPayment, setCanRecordPayment] = useState(false);
+  const [payment, setPayment] = useState<Order['payment_status']>('unpaid');
+  const [paymentNotice, setPaymentNotice] = useState('');
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
@@ -24,13 +29,13 @@ export default function OrderDetailPage() {
     async function load() {
       if (!id) return;
       try {
-        const data = await getOrderById(id);
+        const [data, me] = await Promise.all([getOrderById(id),fetch('/api/auth/me').then(r => r.json())]);
         if (cancelled) return;
         if (!data) {
           setNotFound(true);
           return;
         }
-        setOrder(data);
+        setOrder(data); setPayment(data.payment_status); setCanRecordPayment(canManageFinance(me.user?.role));
         setCurrentStatus(data.status);
       } catch (err) {
         console.error('Failed to load order:', err);
@@ -70,6 +75,18 @@ export default function OrderDetailPage() {
       setSaving(false);
     }
   };
+
+  async function savePayment() {
+    if (!order || !canRecordPayment || payment === order.payment_status) return;
+    setSaving(true); setPaymentNotice('');
+    try {
+      const {error} = await createClient().rpc('record_store_payment_status',{order_key:order.id, previous_status:order.payment_status, new_status:payment});
+      if (error) throw error;
+      setOrder({...order,payment_status:payment});
+      setPaymentNotice('Payment status saved.');
+    } catch { setPaymentNotice('Could not record the payment status. Refresh and try again.'); }
+    finally { setSaving(false); }
+  }
 
   if (loading) {
     return (
@@ -158,6 +175,13 @@ export default function OrderDetailPage() {
             <span>Payment Status</span>
             <strong style={{ color: 'var(--green-700)' }}>{order.payment_status.toUpperCase()}</strong>
           </div>
+          {canRecordPayment && <div className="editor-tools">
+            <label>Record payment status <select aria-label="Record payment status" value={payment} onChange={e => setPayment(e.target.value as Order['payment_status'])}>
+              <option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="refunded">Refunded</option>
+            </select></label>
+            <button type="button" disabled={saving || payment === order.payment_status} onClick={savePayment}>Save payment status</button>
+            <span role="status">{paymentNotice}</span>
+          </div>}
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.3rem', fontWeight: 700, color: 'var(--green-900)', borderTop: '1px solid var(--cream-300)', paddingTop: '12px', marginTop: '12px' }}>
             <span>Grand Total</span>
             <span>£{order.grand_total}</span>

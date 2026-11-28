@@ -32,48 +32,45 @@ export default function CartPage() {
   }, []);
 
   const [formData, setFormData] = useState({
-    fullName: 'Lord Arthur Pendelton',
-    email: 'customer@example.com',
-    phone: '+44 7911 123456',
-    address: '45 Mayfair Court, Berkeley Square',
-    city: 'London',
-    country: 'United Kingdom',
-    postalCode: 'W1J 5AW',
-    paymentMethod: 'card',
+    fullName: '', email: '', phone: '', address: '', city: '', country: '', postalCode: '',
   });
-
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    const orderNum = `DAR-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    trackEvent('purchase', {
-      value: subtotal,
-      currency: 'GBP',
-      metadata: {
-        order_id: orderNum,
-        num_items: cart.length,
-        items: cart.map((i) => ({ id: i.product.id, name: i.product.title, qty: i.quantity, size: i.selectedSize })),
-      },
-    });
-    setOrderCompleteNumber(orderNum);
-    clearCart();
-    setIsCheckingOut(false);
+    if (submitting) return;
+    setSubmitting(true); setCheckoutError('');
+    try {
+      const items = cart.map(i => ({ productId:i.product.id, quantity:i.quantity, size:i.selectedSize, color:i.selectedColor, custom:i.isCustomSizing, measurements:i.measurements }));
+      const key = JSON.stringify([items,formData,subtotal]);
+      const cached = JSON.parse(sessionStorage.getItem('daroodi_checkout_attempt') || 'null');
+      const requestId = cached?.key === key ? cached.id : crypto.randomUUID();
+      sessionStorage.setItem('daroodi_checkout_attempt',JSON.stringify({key,id:requestId}));
+      const response = await fetch('/api/public/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({requestId,items,address:formData,expectedTotal:subtotal,ref:sessionStorage.getItem('daroodi_referral')})});
+      const result = await response.json();
+      if (!response.ok || !result.orderNumber) throw Error(result.error || 'Could not save your order.');
+      sessionStorage.removeItem('daroodi_checkout_attempt');
+      setOrderCompleteNumber(result.orderNumber); clearCart(); setIsCheckingOut(false);
+    } catch (cause) { setCheckoutError(cause instanceof Error ? cause.message : 'Could not save this order. Try again.'); }
+    finally { setSubmitting(false); }
   };
 
   if (orderCompleteNumber) {
     return (
       <div style={{ maxWidth: '700px', margin: '60px auto', padding: '40px 20px', background: 'var(--white)', borderRadius: 'var(--radius-xl)', textAlign: 'center', border: '1px solid var(--cream-300)', boxShadow: 'var(--shadow-3d-card)' }}>
         <CheckCircle size={64} color="var(--green-700)" style={{ margin: '0 auto 16px' }} />
-        <h1 style={{ fontSize: '2.4rem', color: 'var(--green-900)' }}>Order Confirmed!</h1>
+        <h1 style={{ fontSize: '2.4rem', color: 'var(--green-900)' }}>Order received</h1>
         <p style={{ fontSize: '1.1rem', color: 'var(--slate-700)', marginTop: '8px' }}>
           Your bespoke order reference: <strong style={{ color: 'var(--green-700)' }}>{orderCompleteNumber}</strong>
         </p>
         <p style={{ color: 'var(--slate-500)', fontSize: '0.9rem', marginTop: '12px', lineHeight: 1.6 }}>
-          Our master tailor is reviewing your specifications and measurements. We will update you via email and WhatsApp.
+          Your order is saved and payment is pending. Keep your order reference.
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', marginTop: '30px' }}>
-          <Link href="/track-order" className="btn-3d-primary">
-            Track Tailoring Progress →
+          <Link href="/account" className="btn-3d-primary">
+            View my orders →
           </Link>
           <Link href="/shop" className="btn-3d-secondary">
             Continue Browsing
@@ -220,12 +217,18 @@ export default function CartPage() {
                 style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--cream-300)' }}
               />
 
+              {(['city','country','postalCode'] as const).map(key => (
+                <label key={key}>{key === 'postalCode' ? 'Postal code' : key === 'city' ? 'City' : 'Country'}
+                  <input required value={formData[key]} onChange={e => setFormData({...formData,[key]:e.target.value})} />
+                </label>
+              ))}
+              {checkoutError && <p role="alert">{checkoutError}</p>}
               <button
-                type="submit"
+                disabled={submitting} type="submit"
                 className="btn-3d-primary"
                 style={{ padding: '14px', fontSize: '1rem', width: '100%', justifyContent: 'center', marginTop: '10px' }}
               >
-                Complete Bespoke Order (£{subtotal})
+                {submitting ? 'Saving order…' : `Place order (£${subtotal})`}
               </button>
             </form>
           ) : (

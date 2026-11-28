@@ -37,7 +37,7 @@ export default function UsersManagementPage() {
   const [editPassword, setEditPassword] = useState('');
   const [editCountry, setEditCountry] = useState('');
   const [editRegion, setEditRegion] = useState('');
-  const [editCommissionRate, setEditCommissionRate] = useState<number>(10);
+  const [editCommissionRate, setEditCommissionRate] = useState<string | number>('');
   const [editPhone, setEditPhone] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -51,7 +51,7 @@ export default function UsersManagementPage() {
     setEditPassword('');
     setEditCountry(user.assigned_country || '');
     setEditRegion(user.assigned_region || '');
-    setEditCommissionRate(user.commission_rate !== undefined && user.commission_rate !== null ? Math.round(user.commission_rate * 100) : 10);
+    setEditCommissionRate(user.commission_rate !== undefined && user.commission_rate !== null ? Number((user.commission_rate * 100).toFixed(2)) : '');
     setEditPhone(user.phone || '');
   };
 
@@ -67,7 +67,7 @@ export default function UsersManagementPage() {
         role: editRole,
         assigned_country: editCountry.trim() || null,
         assigned_region: editRegion.trim() || null,
-        commission_rate: Number(editCommissionRate) / 100,
+        commission_rate: editCommissionRate === '' ? null : Number(editCommissionRate) / 100,
         phone: editPhone.trim() || null,
       };
       if (editPassword && editPassword.trim().length >= 8) {
@@ -297,7 +297,7 @@ export default function UsersManagementPage() {
                         )}
                       </td>
                       <td>
-                        {user.commission_rate ? `${(user.commission_rate * 100).toFixed(0)}%` : '—'}
+                        {user.commission_rate != null ? `${(user.commission_rate * 100).toFixed(0)}%` : '—'}
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -470,10 +470,10 @@ export default function UsersManagementPage() {
                     type="number"
                     min="0"
                     max="100"
-                    step="1"
+                    step="0.01"
                     placeholder="e.g. 10"
                     value={editCommissionRate}
-                    onChange={(e) => setEditCommissionRate(Number(e.target.value))}
+                    onChange={(e) => setEditCommissionRate(e.target.value)}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--cream-300)', marginTop: '4px' }}
                   />
                 </div>

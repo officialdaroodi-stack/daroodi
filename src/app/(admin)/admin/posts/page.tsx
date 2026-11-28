@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getJournalPosts, saveJournalPost, deleteJournalPost } from '@/lib/db/journal';
+import { getJournalPosts, deleteJournalPost } from '@/lib/db/journal';
 import { JournalPost } from '@/lib/types';
 import {
   Plus,
@@ -10,107 +10,30 @@ import {
   Edit3,
   Trash2,
   ExternalLink,
-  X,
   FileText,
 } from 'lucide-react';
-
-const emptyForm = {
-  title: '',
-  slug: '',
-  author: 'Sarmad Daroodi, Creative Director',
-  category: 'Bespoke Craftsmanship',
-  tags: '',
-  excerpt: '',
-  content: '',
-  cover: '/uploads/2026/05/craftsmanship.jpg',
-  readTime: 5,
-  status: 'published' as 'draft' | 'published',
-  seoTitle: '',
-  seoDescription: '',
-  publishedAt: '',
-};
 
 export default function AdminPostsPage() {
   const [posts, setPosts] = useState<JournalPost[]>([]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
 
-  const [showModal, setShowModal] = useState(false);
-  const [editingPost, setEditingPost] = useState<JournalPost | null>(null);
-  const [form, setForm] = useState(emptyForm);
-
+  const [error, setError] = useState('');
   const loadPosts = async () => {
-    const data = await getJournalPosts();
+    const data = await getJournalPosts(true);
     setPosts([...data].sort((a, b) => (b.published_at || '').localeCompare(a.published_at || '')));
   };
 
   useEffect(() => {
-    loadPosts();
+    loadPosts().catch(() => setError('Could not load posts. Refresh to try again.'));
   }, []);
 
-  const openNew = () => {
-    setEditingPost(null);
-    setForm(emptyForm);
-    setShowModal(true);
-  };
-
-  const openEdit = (post: JournalPost) => {
-    setEditingPost(post);
-    setForm({
-      title: post.title,
-      slug: post.slug,
-      author: post.author || post.author_name || 'Master Artisan',
-      category: post.category || 'Editorial',
-      tags: (post.tags || []).join(', '),
-      excerpt: post.excerpt,
-      content: post.content || post.content_markdown || '',
-      cover: post.cover_image_url || post.featured_image_url || '/uploads/2026/05/craftsmanship.jpg',
-      readTime: post.read_time_minutes || post.read_time_mins || 5,
-      status: post.status || 'published',
-      seoTitle: post.seo_title || '',
-      seoDescription: post.seo_description || '',
-      publishedAt: post.published_at || '',
-    });
-    setShowModal(true);
-  };
-
   const handleDelete = async (id: string) => {
-    if (!confirm('Move this post to trash permanently?')) return;
-    await deleteJournalPost(id);
-    await loadPosts();
-  };
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const finalSlug =
-      form.slug.trim() ||
-      form.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
-    const post: JournalPost = {
-      id: editingPost ? editingPost.id : `post-${Date.now()}`,
-      slug: finalSlug,
-      title: form.title,
-      excerpt: form.excerpt,
-      content: form.content,
-      content_markdown: form.content,
-      cover_image_url: form.cover,
-      featured_image_url: form.cover,
-      author: form.author,
-      author_name: form.author,
-      category: form.category,
-      tags: form.tags.split(',').map((t) => t.trim()).filter(Boolean),
-      read_time_minutes: Number(form.readTime),
-      read_time_mins: Number(form.readTime),
-      published_at: form.publishedAt || editingPost?.published_at || new Date().toISOString().split('T')[0],
-      status: form.status,
-      seo_title: form.seoTitle || undefined,
-      seo_description: form.seoDescription || undefined,
-    };
-
-    await saveJournalPost(post);
-    await loadPosts();
-    setShowModal(false);
-    alert(form.status === 'published' ? `"${form.title}" is live on /journal/${finalSlug}` : `"${form.title}" saved as draft`);
+    if (!confirm('Permanently delete this post?')) return;
+    try {
+      await deleteJournalPost(id);
+      await loadPosts();
+    } catch { setError('Could not delete this post. Refresh the list and try again.'); }
   };
 
   const filtered = posts.filter((p) => {
@@ -138,12 +61,12 @@ export default function AdminPostsPage() {
             <Link href="/journal" target="_blank" style={{ color: '#162923', fontWeight: 700 }}>/journal</Link>.
           </p>
         </div>
-        <button
-          onClick={openNew}
+        <Link
+          href="/admin/posts/new"
           style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#162923', color: '#C9A84C', padding: '11px 20px', borderRadius: '10px', fontSize: '13px', fontWeight: 800, border: '1px solid #C9A84C', cursor: 'pointer' }}
         >
           <Plus size={15} /> Add post
-        </button>
+        </Link>
       </div>
 
       {/* Toolbar */}
@@ -228,20 +151,20 @@ export default function AdminPostsPage() {
                 </td>
                 <td style={{ padding: '12px 16px' }}>
                   <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                    <Link
+                    {post.status !== 'draft' && <Link
                       href={`/journal/${post.slug}`}
                       target="_blank"
                       title="View on storefront"
                       style={{ background: '#F4F9F5', border: '1px solid #C8E6C9', color: '#162923', padding: '6px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, textDecoration: 'none' }}
                     >
                       <ExternalLink size={12} /> View
-                    </Link>
-                    <button
-                      onClick={() => openEdit(post)}
+                    </Link>}
+                    <Link
+                      href={`/admin/posts/${encodeURIComponent(post.id)}`}
                       style={{ background: '#F4F9F5', border: '1px solid #C8E6C9', color: '#162923', padding: '6px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
                     >
                       <Edit3 size={12} /> Edit
-                    </button>
+                    </Link>
                     <button
                       onClick={() => handleDelete(post.id)}
                       style={{ background: '#FFF5F5', border: '1px solid #FEB2B2', color: '#C53030', padding: '6px 10px', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}
@@ -256,100 +179,7 @@ export default function AdminPostsPage() {
         </table>
       </div>
 
-      {/* ─── POST EDITOR MODAL ─────────────────────────────────────── */}
-      {showModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999, padding: '20px' }}>
-          <div style={{ background: '#FFFFFF', width: '100%', maxWidth: '860px', maxHeight: '92vh', borderRadius: '24px', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 60px rgba(0,0,0,0.3)' }}>
-            <div style={{ background: '#162923', color: '#FFFFFF', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: '#C9A84C' }}>
-                {editingPost ? 'Edit Post' : 'Add post'}
-              </h2>
-              <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer' }}>
-                <X size={22} />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} style={{ padding: '24px', overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Title</label>
-                <input type="text" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. The Craft of Hand Bullion Embroidery" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '14px' }} />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Post address</label>
-                  <input type="text" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="Leave blank to use the title" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontFamily: 'monospace', fontSize: '12px' }} />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Publish Date</label>
-                  <input type="date" value={form.publishedAt} onChange={(e) => setForm({ ...form, publishedAt: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Category</label>
-                  <input type="text" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Tags (comma separated)</label>
-                  <input type="text" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="zardozi, prince coat" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Read Time (mins)</label>
-                  <input type="number" min={1} value={form.readTime} onChange={(e) => setForm({ ...form, readTime: Number(e.target.value) })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
-                </div>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Author</label>
-                  <input type="text" value={form.author} onChange={(e) => setForm({ ...form, author: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Cover photo link</label>
-                  <input type="text" value={form.cover} onChange={(e) => setForm({ ...form, cover: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontFamily: 'monospace', fontSize: '12px' }} />
-                </div>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Post summary</label>
-                <textarea rows={2} required value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
-              </div>
-
-              <div>
-                <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Content (Markdown supported — ### headings, **bold**, lists)</label>
-                <textarea rows={10} required value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} style={{ width: '100%', padding: '12px', borderRadius: '8px', border: '1px solid #E5E0D8', fontFamily: 'monospace', fontSize: '13px' }} />
-              </div>
-
-              {/* SEO */}
-              <div style={{ background: '#F9F7F2', border: '1px solid #E5E0D8', borderRadius: '12px', padding: '16px' }}>
-                <div style={{ fontSize: '12px', fontWeight: 800, color: '#162923', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Search result preview</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <input type="text" value={form.seoTitle} onChange={(e) => setForm({ ...form, seoTitle: e.target.value })} placeholder="Search result title (optional)" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
-                  <textarea rows={2} value={form.seoDescription} onChange={(e) => setForm({ ...form, seoDescription: e.target.value })} placeholder="Search result description (optional)" style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }} />
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap', gap: '10px' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, color: '#162923' }}>
-                  Status:
-                  <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as 'draft' | 'published' })} style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid #E5E0D8', fontWeight: 700 }}>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </label>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <button type="button" onClick={() => setShowModal(false)} style={{ padding: '10px 20px', borderRadius: '8px', border: '1px solid #E5E0D8', background: '#fff', fontWeight: 700, cursor: 'pointer' }}>Cancel</button>
-                  <button type="submit" style={{ padding: '10px 28px', borderRadius: '8px', background: '#162923', color: '#C9A84C', fontWeight: 800, border: 'none', cursor: 'pointer' }}>
-                    {form.status === 'published' ? 'Publish' : 'Save Draft'}
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

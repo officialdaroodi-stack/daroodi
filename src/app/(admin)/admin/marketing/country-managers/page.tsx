@@ -60,6 +60,7 @@ export default function CountryManagersPage() {
           password: finalPassword,
           full_name: name,
           role: 'country_sales_manager' as UserRole,
+          assigned_country: country,
         }),
       });
 
@@ -154,7 +155,7 @@ export default function CountryManagersPage() {
                   <Globe size={14} /> {cm.assigned_country} Head
                 </span>
                 <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--gold-500)', background: 'var(--green-900)', padding: '3px 8px', borderRadius: '4px' }}>
-                  {((cm.commission_rate || 0.05) * 100).toFixed(0)}% Override
+                  {cm.commission_rate == null ? 'Rate unassigned' : `${cm.commission_rate * 100}% override`}
                 </span>
               </div>
 
@@ -168,7 +169,7 @@ export default function CountryManagersPage() {
                 {recruitedAgents.map((ra) => (
                   <div key={ra.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', padding: '4px 0', color: 'var(--slate-600)' }}>
                     <span>📍 {ra.full_name} ({ra.assigned_region || 'Territory'})</span>
-                    <span style={{ fontWeight: 600, color: 'var(--green-700)' }}>{((ra.commission_rate || 0.15) * 100).toFixed(0)}% Comm</span>
+                    <span style={{ fontWeight: 600, color: 'var(--green-700)' }}>{ra.commission_rate == null ? 'Rate unassigned' : `${ra.commission_rate * 100}% commission`}</span>
                   </div>
                 ))}
               </div>

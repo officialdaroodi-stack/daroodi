@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic Product Pages
   const { data: productsData, error: productsError } = await supabase
     .from('products')
-    .select('slug, updated_at, created_at');
+    .select('slug, updated_at, created_at').eq('status', 'published');
 
   if (productsError) {
     console.error('sitemap: failed to load products', productsError);

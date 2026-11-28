@@ -13,6 +13,7 @@ import {
 
 export default function AdminDashboardOverview() {
   const [orders, setOrders] = useState<Order[]>([]);
+  const [failed,setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function AdminDashboardOverview() {
         const ordersData = await getOrders();
         if (!cancelled) setOrders(ordersData);
       } catch (err) {
-        console.error('Failed to load admin overview data:', err);
+        if (!cancelled) setFailed(true);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -36,7 +37,7 @@ export default function AdminDashboardOverview() {
   }, []);
 
   // Calculate Metrics
-  const totalRevenue = orders.reduce((acc, o) => acc + (o.grand_total || 0), 0);
+  const totalRevenue = orders.filter(o => o.payment_status === 'paid' && o.status !== 'cancelled' && o.currency === 'GBP').reduce((acc, o) => acc + (o.grand_total || 0), 0);
   const inTailoringCount = orders.filter((o) => o.status === 'in_tailoring').length;
   const pendingOrders = orders.filter(order => order.status === 'pending').length;
 
@@ -78,14 +79,15 @@ export default function AdminDashboardOverview() {
       </div>
 
       {/* 3D KPI Metrics Grid */}
+      {failed && <p role="alert">Could not load order totals. Refresh to try again.</p>}
       <div className="metrics-grid">
         <div className="stat-card">
           <div className="stat-icon-wrap stat-icon-green">
             <DollarSign size={24} />
           </div>
           <div>
-            <div className="stat-value">£{totalRevenue.toLocaleString()}</div>
-            <div className="stat-label">Total Store Revenue</div>
+            <div className="stat-value">{loading || failed ? '—' : '£' + totalRevenue.toLocaleString()}</div>
+            <div className="stat-label">Paid sales (GBP)</div>
           </div>
         </div>
 
@@ -94,7 +96,7 @@ export default function AdminDashboardOverview() {
             <ShoppingBag size={24} />
           </div>
           <div>
-            <div className="stat-value">{orders.length}</div>
+            <div className="stat-value">{loading || failed ? '—' : orders.length}</div>
             <div className="stat-label">Total orders</div>
           </div>
         </div>
@@ -104,7 +106,7 @@ export default function AdminDashboardOverview() {
             <Scissors size={24} />
           </div>
           <div>
-            <div className="stat-value">{inTailoringCount}</div>
+            <div className="stat-value">{loading || failed ? '—' : inTailoringCount}</div>
             <div className="stat-label">Orders in tailoring</div>
           </div>
         </div>
@@ -115,7 +117,7 @@ export default function AdminDashboardOverview() {
           </div>
           <div>
             <div className="stat-value">
-              {pendingOrders}
+              {loading || failed ? '—' : pendingOrders}
             </div>
             <div className="stat-label">
               Pending orders

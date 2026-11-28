@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { getTrackingSettingsSync } from '@/lib/db/settings';
+import { getTrackingSettings } from '@/lib/db/settings';
 import { trackPageView } from '@/lib/analytics';
 import { TrackingSettings } from '@/lib/types';
 
@@ -107,21 +107,27 @@ function injectTracking(settings: TrackingSettings) {
 export function TrackingScripts() {
   const pathname = usePathname();
   const isFirstLoad = useRef(true);
+  const isStorefront = !pathname?.startsWith('/admin') && !pathname?.startsWith('/auth/');
+
+  useEffect(() => {
+    const ref = new URLSearchParams(window.location.search).get('ref');
+    if (ref && /^[a-f0-9-]{36}$/i.test(ref)) sessionStorage.setItem('daroodi_referral',ref);
+  }, [pathname]);
 
   // Inject scripts once (and re-inject when settings change)
   useEffect(() => {
-    const settings = getTrackingSettingsSync();
-    if (settings) injectTracking(settings);
-
+    if (!isStorefront) return;
+    let active = true;
     const onSettingsUpdated = () => {
-      const next = getTrackingSettingsSync();
-      if (next) injectTracking(next);
+      getTrackingSettings().then(settings => { if (active) injectTracking(settings); }).catch(() => {});
     };
+    onSettingsUpdated();
     window.addEventListener('daroodi:settings-updated', onSettingsUpdated);
     return () => {
+      active = false;
       window.removeEventListener('daroodi:settings-updated', onSettingsUpdated);
     };
-  }, []);
+  }, [isStorefront]);
 
   // First-party page_view on every route change (skip admin area)
   useEffect(() => {

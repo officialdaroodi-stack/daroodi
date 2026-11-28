@@ -3,41 +3,31 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Commission } from '@/lib/types';
-import { AuthUser } from '@/lib/auth';
+import { createClient } from '@/lib/supabase/client';
 import { Check, X, ArrowLeft, DollarSign, ShieldCheck } from 'lucide-react';
 
 export default function PayoutApprovalsPage() {
   const [commissions, setCommissions] = useState<Commission[]>([]);
-  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
-
+  const [error, setError] = useState('');
+  const [changing, setChanging] = useState('');
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        // No commissions db module yet — start empty.
-        // Replace this block when /lib/db/commissions.ts is added.
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
-        const json = await res.json();
-        if (!cancelled) setCurrentUser(json.user || null);
-      } catch (err) {
-        if (!cancelled) console.error('Payouts page: failed to load', err);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    let active = true;
+    createClient().from('commissions').select('*, recipient:profiles!commissions_recipient_id_fkey(full_name,email), order:orders(order_number)').order('created_at',{ascending:false}).then(({data,error}) => {
+      if (!active) return;
+      if (error) setError('Could not load commissions. Refresh to try again.');
+      else setCommissions(data as Commission[]);
+      setLoading(false);
+    });
+    return () => { active = false; };
   }, []);
-
-  const handleAction = (commId: string, action: 'approved' | 'rejected') => {
-    setCommissions((prev) =>
-      prev.map((c) => (c.id === commId ? { ...c, status: action, approved_by: currentUser?.id ?? null } : c))
-    );
-    alert(`Commission ${commId} marked as: ${action.toUpperCase()}`);
-  };
+  async function handleAction(id: string, action: 'approved' | 'rejected') {
+    setChanging(id); setError('');
+    const {error} = await createClient().rpc('decide_store_commission', { commission_id:id, decision:action });
+    if (error) setError('Could not update this commission. Refresh to see its current status.');
+    else setCommissions(items => items.map(c => c.id === id ? {...c, status:action} : c));
+    setChanging('');
+  }
 
   return (
     <div>
@@ -58,11 +48,12 @@ export default function PayoutApprovalsPage() {
         </div>
 
         <div style={{ overflowX: 'auto' }}>
+          {error && <p role="alert">{error}</p>}
           {loading ? (
             <div style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem' }}>
               Loading commissions…
             </div>
-          ) : commissions.length === 0 ? (
+          ) : error && !commissions.length ? null : commissions.length === 0 ? (
             <div style={{ padding: '32px', textAlign: 'center', color: 'var(--slate-500)', fontSize: '0.9rem' }}>
               No commissions awaiting approval. New referral commissions will appear here once orders are placed.
             </div>
@@ -84,7 +75,7 @@ export default function PayoutApprovalsPage() {
                 {commissions.map((comm) => (
                   <tr key={comm.id}>
                     <td>
-                      <strong style={{ color: 'var(--green-900)' }}>{comm.recipient?.full_name}</strong>
+                      <strong style={{ color: 'var(--green-900)' }}>{comm.recipient?.full_name || comm.recipient_id}</strong>
                       <div style={{ fontSize: '0.75rem', color: 'var(--slate-500)' }}>{comm.recipient?.email}</div>
                     </td>
                     <td>
@@ -119,14 +110,14 @@ export default function PayoutApprovalsPage() {
                       {comm.status === 'pending_approval' ? (
                         <div style={{ display: 'flex', gap: '6px' }}>
                           <button
-                            onClick={() => handleAction(comm.id, 'approved')}
+                            disabled={!!changing} onClick={() => handleAction(comm.id, 'approved')}
                             className="btn-3d-primary"
                             style={{ padding: '6px 12px', fontSize: '0.75rem', gap: '4px' }}
                           >
                             <Check size={14} /> Approve payment
                           </button>
                           <button
-                            onClick={() => handleAction(comm.id, 'rejected')}
+                            aria-label="Reject commission" disabled={!!changing} onClick={() => handleAction(comm.id, 'rejected')}
                             className="btn-3d-secondary"
                             style={{ padding: '6px 10px', fontSize: '0.75rem', color: '#C62828' }}
                           >

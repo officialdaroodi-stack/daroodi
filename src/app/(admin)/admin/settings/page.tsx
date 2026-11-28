@@ -1,5 +1,6 @@
 'use client';
 
+import { CatalogChannels } from '@/components/admin/CatalogChannels';
 import React, { useEffect, useState } from 'react';
 import { getTrackingSettings, saveTrackingSettings } from '@/lib/db/settings';
 import { TrackingSettings } from '@/lib/types';
@@ -50,16 +51,19 @@ export default function AdminSettingsPage() {
     custom_head_scripts: '',
     custom_body_scripts: '',
   });
+  const [error,setError] = useState('');
+  const [loaded,setLoaded] = useState(false);
+  const [saving,setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     getTrackingSettings()
       .then((s) => {
-        setSettings(s);
+        setSettings(s); setLoaded(true);
       })
       .catch((err) => {
-        console.error('Failed to load tracking settings:', err);
+        setError('Could not load tracking settings. Refresh to try again.');
       })
       .finally(() => {
         setLoading(false);
@@ -68,13 +72,14 @@ export default function AdminSettingsPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    await saveTrackingSettings(settings);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+    setSaving(true); setSaved(false); setError('');
+    try { setSettings(await saveTrackingSettings(settings)); setSaved(true); }
+    catch { setError('Could not save tracking settings. Check your access and try again.'); }
+    finally { setSaving(false); }
   };
 
   const set = (key: keyof TrackingSettings) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setSettings((prev) => ({ ...prev, [key]: e.target.value }));
+    { setSaved(false); setSettings((prev) => ({ ...prev, [key]: e.target.value })); };
 
   if (loading) return <div style={{ padding: '40px' }}>Loading settings…</div>;
 
@@ -89,7 +94,9 @@ export default function AdminSettingsPage() {
         </p>
       </div>
 
+      <CatalogChannels />
       <form onSubmit={handleSave}>
+        {error && <p role="alert">{error}</p>}
         {/* Google */}
         <div style={cardStyle}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
@@ -181,7 +188,7 @@ export default function AdminSettingsPage() {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <button
-            type="submit"
+            disabled={!loaded || saving} type="submit"
             style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#162923', color: '#C9A84C', border: '1px solid #C9A84C', padding: '12px 28px', borderRadius: '10px', fontSize: '13px', fontWeight: 800, cursor: 'pointer' }}
           >
             <Save size={15} /> Save settings

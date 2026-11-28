@@ -1,5 +1,6 @@
 'use client';
 
+import Markdown from 'react-markdown';
 import React, { useState, useEffect, use } from 'react';
 import Link from 'next/link';
 import { getJournalPostBySlug, getJournalPosts } from '@/lib/db/journal';
@@ -173,15 +174,15 @@ export default function SingleJournalPost({ params }: { params: Promise<{ slug: 
       </div>
 
       {/* Article Content */}
-      <div
+      <div className="journal-body"
         style={{
           fontSize: '1.15rem',
           lineHeight: 1.85,
           color: 'var(--slate-800)',
-          whiteSpace: 'pre-line',
+
         }}
       >
-        {post.content_markdown || post.content}
+        <Markdown>{post.content_markdown || post.content}</Markdown>
       </div>
 
       {/* Custom Tailoring Callout Banner */}

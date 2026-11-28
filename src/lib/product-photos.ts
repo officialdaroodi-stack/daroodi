@@ -17,16 +17,16 @@ export function validateProductPhoto(file: File) {
   return null;
 }
 
-export async function uploadProductPhoto(client: SupabaseClient, file: File) {
+export async function uploadProductPhoto(client: SupabaseClient, file: File, folder: 'gallery' | 'journal' = 'gallery') {
   const problem = validateProductPhoto(file);
   if (problem) throw new Error(problem);
 
   const filename = `${crypto.randomUUID()}.${extensions.get(file.type)}`;
   const bucket = client.storage.from('products');
-  const { data, error } = await bucket.upload(`gallery/${filename}`, file);
+  const { data, error } = await bucket.upload(`${folder}/${filename}`, file);
   if (error) {
     if (/row.level security|unauthorized|forbidden|jwt/i.test(error.message)) {
-      throw new Error('Sign in with an account that can edit products, then try again.');
+      throw new Error('Sign in with an account with editing access, then try again.');
     }
     throw new Error('The photo could not be uploaded. Check your connection and try again.');
   }

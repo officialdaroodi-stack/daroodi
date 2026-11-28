@@ -21,6 +21,7 @@ export async function createAuthUser(opts: {
   password: string;
   full_name: string;
   role: UserRole;
+  assigned_country?: string;
 }) {
   const admin = createAdminClient();
   const { data, error } = await admin.auth.admin.createUser({
@@ -34,7 +35,7 @@ export async function createAuthUser(opts: {
 
   const { error: profileErr } = await admin
     .from('profiles')
-    .update({ full_name: opts.full_name, role: opts.role, email: opts.email })
+    .update({ full_name: opts.full_name, role: opts.role, email: opts.email, assigned_country: opts.assigned_country })
     .eq('id', data.user.id);
   if (profileErr) throw profileErr;
 

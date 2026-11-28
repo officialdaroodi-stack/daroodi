@@ -119,6 +119,7 @@ export interface ProductVariant {
 }
 
 export interface Product {
+  status?: 'draft' | 'published';
   id: string;
   slug: string;
   title: string;

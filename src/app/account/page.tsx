@@ -28,7 +28,7 @@ export default async function AccountPage() {
   }
 
   const supabase = await createClient();
-  const { data: orders } = await supabase
+  const { data: orders, error: ordersError } = await supabase
     .from('orders')
     .select('*')
     .eq('customer_id', user.id)
@@ -110,7 +110,7 @@ export default async function AccountPage() {
             <Package size={18} color="var(--gold-500)" /> My Orders
           </h2>
 
-          {myOrders.length === 0 ? (
+          {ordersError ? <p role="alert">Could not load your orders. Refresh to try again.</p> : myOrders.length === 0 ? (
             <div style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--slate-500)' }}>
               <ShieldCheck size={32} color="var(--green-700)" style={{ margin: '0 auto 12px', display: 'block' }} />
               <p style={{ margin: 0, fontSize: '0.95rem' }}>You haven't placed any orders yet.</p>

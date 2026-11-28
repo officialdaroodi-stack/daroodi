@@ -126,6 +126,7 @@ function forwardToPixels(event: AnalyticsEvent) {
     const metaEvent = metaMap[event.event];
     if (metaEvent) {
       window.fbq('track', metaEvent, {
+        ...(event.metadata?.item_id ? {content_ids:[event.metadata.item_id],content_type:'product'} : {}),
         value: event.value,
         currency: event.currency || 'GBP',
         ...event.metadata,
@@ -146,6 +147,7 @@ function forwardToPixels(event: AnalyticsEvent) {
     const ttEvent = ttMap[event.event];
     if (ttEvent) {
       window.ttq.track(ttEvent, {
+        ...(event.metadata?.item_id ? {contents:[{content_id:event.metadata.item_id,content_type:'product',quantity:event.metadata.quantity ?? 1}]} : {}),
         value: event.value,
         currency: event.currency || 'GBP',
         ...event.metadata,

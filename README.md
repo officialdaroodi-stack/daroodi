@@ -67,6 +67,8 @@ git push origin main
 2. Go to the **SQL Editor** in your Supabase dashboard.
 3. For a new project, run the SQL files in `supabase/migrations/` in number order. For an existing store with migrations 001–003 applied, run `004_product_photos.sql` and `005_staff_profile_access.sql`. They set up the public `products` photo bucket, enable staff photo uploads and product saves, and restore staff role checks.
 
+Existing stores with migrations 001–005 applied should run `006_store_cms.sql` once for the editors, finance reports and catalog plugins. Catalog data-source URLs are available in the admin tracking settings.
+
 ### Step 3: 1-Click Vercel Deployment
 1. Go to [Vercel.com](https://vercel.com) and click **"New Project"**.
 2. Select your GitHub repository.

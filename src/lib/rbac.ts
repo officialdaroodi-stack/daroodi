@@ -91,3 +91,8 @@ export function getRoleDisplayName(role: UserRole): string {
   };
   return map[role] || role;
 }
+
+
+export function canEditPosts(role: UserRole | undefined): boolean {
+  return canEditCMS(role) || role === 'product_editor';
+}
