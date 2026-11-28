@@ -1,12 +1,17 @@
-
+import Link from 'next/link';
 import { collectionCovers, showcaseProducts } from '@/lib/showcase';
 import type { CollectionTier } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
-import Link from 'next/link';
+
+const headerTiers = ['platinum', 'gold', 'silver'] as const;
 
 export default async function CollectionsPage() {
   const [catalog, covers] = await Promise.all([showcaseProducts(), collectionCovers()]);
+  const headerCovers = headerTiers.flatMap(tier => {
+    const cover = covers[tier];
+    return cover ? [{ tier, image: cover.image }] : [];
+  });
   function coverPhoto(tier: CollectionTier) {
     const cover = covers[tier];
     return cover && <img src={cover.image} alt={cover.name + ' cover'} loading="lazy" />;
@@ -19,7 +24,7 @@ export default async function CollectionsPage() {
           <div className="col-hero-blob col-hero-blob-1"></div>
           <div className="col-hero-blob col-hero-blob-2"></div>
         </div>
-        <div className="container col-intro">
+        <div className={headerCovers.length ? 'container col-hero-grid' : 'container col-intro'}>
           <div className="col-hero-content">
             <nav className="col-breadcrumb" aria-label="Breadcrumb">
               <Link href="/">Home</Link>
@@ -48,7 +53,18 @@ export default async function CollectionsPage() {
               </div>
             </div>
           </div>
-
+          {headerCovers.length > 0 && (
+            <div className="col-hero-visual" aria-hidden="true">
+              <div className="col-hero-3d">
+                {headerCovers.map(({ tier, image }, index) => (
+                  <div key={tier} className={`col-stack-card col-stack-${index + 1}`}>
+                    <img src={image} alt="" fetchPriority={index === 0 ? 'high' : 'auto'} />
+                    <span className={`col-stack-badge col-badge-${tier}`}>{tier}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
