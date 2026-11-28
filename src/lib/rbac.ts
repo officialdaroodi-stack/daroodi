@@ -21,6 +21,10 @@ export function hasRole(currentRole: UserRole | undefined, requiredRoles: UserRo
   return requiredRoles.includes(currentRole);
 }
 
+export function hasSalesCommission(role: UserRole) {
+  return role === 'regional_sales_agent' || role === 'country_sales_manager';
+}
+
 export function canManageUsers(role: UserRole | undefined): boolean {
   return role === 'super_admin' || role === 'admin';
 }

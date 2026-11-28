@@ -28,6 +28,14 @@ function appendScript(parent: HTMLElement, options: { src?: string; content?: st
 
 function injectTracking(settings: TrackingSettings) {
   removeInjected();
+  if (settings.enable_adsense_ads && /^ca-pub-\d{16}$/.test(settings.adsense_publisher_id || '')) {
+    const script = document.createElement('script');
+    script.setAttribute(INJECTED_ATTR, 'true');
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + settings.adsense_publisher_id;
+    document.head.appendChild(script);
+  }
 
   // ─── Google Tag Manager (takes priority for GA if both are set) ───
   if (settings.gtm_container_id) {

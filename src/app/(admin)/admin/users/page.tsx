@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { UserRole, UserProfile } from '@/lib/types';
 import { AuthUser } from '@/lib/auth';
-import { getRoleDisplayName, canManageUsers } from '@/lib/rbac';
+import { getRoleDisplayName, canManageUsers, hasSalesCommission } from '@/lib/rbac';
 import { Users, UserPlus, ShieldCheck, Check, Edit2, Key } from 'lucide-react';
 
 function generateTempPassword(): string {
@@ -51,7 +51,7 @@ export default function UsersManagementPage() {
     setEditPassword('');
     setEditCountry(user.assigned_country || '');
     setEditRegion(user.assigned_region || '');
-    setEditCommissionRate(user.commission_rate !== undefined && user.commission_rate !== null ? Number((user.commission_rate * 100).toFixed(2)) : '');
+    setEditCommissionRate(hasSalesCommission(user.role) && user.commission_rate != null ? Number((user.commission_rate * 100).toFixed(2)) : '');
     setEditPhone(user.phone || '');
   };
 
@@ -67,7 +67,7 @@ export default function UsersManagementPage() {
         role: editRole,
         assigned_country: editCountry.trim() || null,
         assigned_region: editRegion.trim() || null,
-        commission_rate: editCommissionRate === '' ? null : Number(editCommissionRate) / 100,
+        ...(hasSalesCommission(editRole) && { commission_rate: editCommissionRate === '' ? null : Number(editCommissionRate) / 100 }),
         phone: editPhone.trim() || null,
       };
       if (editPassword && editPassword.trim().length >= 8) {
@@ -183,6 +183,7 @@ export default function UsersManagementPage() {
     'marketing_admin',
     'country_sales_manager',
     'regional_sales_agent',
+    'customer',
     'dev_frontend',
     'dev_backend',
   ];
@@ -297,7 +298,7 @@ export default function UsersManagementPage() {
                         )}
                       </td>
                       <td>
-                        {user.commission_rate != null ? `${(user.commission_rate * 100).toFixed(0)}%` : '—'}
+                        {hasSalesCommission(user.role) ? user.commission_rate == null ? 'Unassigned' : `${Number((user.commission_rate * 100).toFixed(2))}%` : '—'}
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -464,19 +465,20 @@ export default function UsersManagementPage() {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700 }}>Commission Rate (%)</label>
+                {hasSalesCommission(editRole) && <div>
+                  <label htmlFor="edit-commission" style={{ fontSize: '0.82rem', fontWeight: 700 }}>Commission Rate (%)</label>
                   <input
                     type="number"
                     min="0"
                     max="100"
                     step="0.01"
                     placeholder="e.g. 10"
+                    id="edit-commission"
                     value={editCommissionRate}
                     onChange={(e) => setEditCommissionRate(e.target.value)}
                     style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid var(--cream-300)', marginTop: '4px' }}
                   />
-                </div>
+                </div>}
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>

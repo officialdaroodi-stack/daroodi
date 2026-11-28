@@ -1,9 +1,16 @@
-'use client';
 
-import React from 'react';
+import { collectionCovers, showcaseProducts } from '@/lib/showcase';
+import type { CollectionTier } from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
+  const [catalog, covers] = await Promise.all([showcaseProducts(), collectionCovers()]);
+  function coverPhoto(tier: CollectionTier) {
+    const cover = covers[tier];
+    return cover && <img src={cover.image} alt={cover.name + ' cover'} loading="lazy" />;
+  }
   return (
     <div className="page-collections">
       {/* ─── Hero ───────────────────────────────────────────────── */}
@@ -12,7 +19,7 @@ export default function CollectionsPage() {
           <div className="col-hero-blob col-hero-blob-1"></div>
           <div className="col-hero-blob col-hero-blob-2"></div>
         </div>
-        <div className="container col-hero-grid">
+        <div className="container col-intro">
           <div className="col-hero-content">
             <nav className="col-breadcrumb" aria-label="Breadcrumb">
               <Link href="/">Home</Link>
@@ -32,7 +39,7 @@ export default function CollectionsPage() {
                 <span>Curated Tiers</span>
               </div>
               <div className="col-stat-card">
-                <strong>50+</strong>
+                <strong>{catalog.length}</strong>
                 <span>Designs</span>
               </div>
               <div className="col-stat-card">
@@ -41,46 +48,7 @@ export default function CollectionsPage() {
               </div>
             </div>
           </div>
-          <div className="col-hero-visual">
-            <div className="col-hero-3d" id="colHero3d">
-              <div className="col-stack-card col-stack-1">
-                <img
-                  src="/uploads/2026/06/Mens-Premium-Prince-Coat-2.webp"
-                  alt="Platinum prince coat with gold embroidery"
-                  width={220}
-                  height={290}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-                <span className="col-stack-badge col-badge-platinum">Platinum</span>
-              </div>
-              <div className="col-stack-card col-stack-2">
-                <img
-                  src="/uploads/2026/06/Womens-Burgundy-Wool-Blazer.webp"
-                  alt="Gold collection burgundy wool blazer"
-                  width={200}
-                  height={270}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-                <span className="col-stack-badge col-badge-gold">Gold</span>
-              </div>
-              <div className="col-stack-card col-stack-3">
-                <img
-                  src="/uploads/2026/06/Black-Blazer-3.webp"
-                  alt="Silver collection Art Deco blazer"
-                  width={190}
-                  height={260}
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-                <span className="col-stack-badge col-badge-silver">Silver</span>
-              </div>
-            </div>
-          </div>
+
         </div>
       </section>
 
@@ -110,14 +78,7 @@ export default function CollectionsPage() {
               <div className="col-frame-3d">
                 <div className="col-frame-shadow"></div>
                 <div className="col-frame-inner">
-                  <img
-                    src="/uploads/2026/06/Premium-Taupe-Longline-Embroidered-Tuxedo-Coat-3.webp"
-                    alt="Platinum taupe longline embroidered tuxedo coat"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                    }}
-                  />
+                  {coverPhoto('platinum')}
                   <span className="col-frame-tier">Platinum Collection</span>
                 </div>
               </div>
@@ -136,50 +97,10 @@ export default function CollectionsPage() {
                   From <strong>£900</strong>
                 </li>
               </ul>
-              <Link href="/shop" className="btn btn-primary">
+              <Link href="/shop?collection=platinum" className="btn btn-primary">
                 Shop Platinum →
               </Link>
             </div>
-          </div>
-          <div className="col-products-row">
-            <Link href="/shop/mens-premium-velvet-prince-coat" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Premium-Taupe-Longline-Embroidered-Tuxedo-Coat-3.webp"
-                  alt="Taupe longline tuxedo coat"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Taupe Longline Tuxedo Coat</h3>
-                <span>£1,250</span>
-              </div>
-            </Link>
-            <Link href="/shop/mens-premium-velvet-prince-coat" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Mens-Premium-Prince-Coat-2.webp"
-                  alt="Men's premium prince coat"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Men&apos;s Premium Prince Coat</h3>
-                <span>£950</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card col-product-more">
-              <div className="col-product-more-inner">
-                <span>+12 more</span>
-                <strong>View All Platinum</strong>
-              </div>
-            </Link>
           </div>
         </div>
       </section>
@@ -192,14 +113,7 @@ export default function CollectionsPage() {
               <div className="col-frame-3d">
                 <div className="col-frame-shadow"></div>
                 <div className="col-frame-inner">
-                  <img
-                    src="/uploads/2026/06/Black-Brocade-Tuxedo-Jacket-3.webp"
-                    alt="Gold collection black brocade tuxedo jacket"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                    }}
-                  />
+                  {coverPhoto('gold')}
                   <span className="col-frame-tier">Gold Collection</span>
                 </div>
               </div>
@@ -218,50 +132,10 @@ export default function CollectionsPage() {
                   From <strong>£700</strong>
                 </li>
               </ul>
-              <Link href="/shop" className="btn btn-primary">
-                Shop Gold →
+              <Link href={catalog.some(p => p.tier === 'gold') ? '/shop?collection=gold' : '/shop'} className="btn btn-primary">
+                {catalog.some(p => p.tier === 'gold') ? 'Shop Gold' : 'Browse the shop'} →
               </Link>
             </div>
-          </div>
-          <div className="col-products-row">
-            <Link href="/shop" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Womens-Burgundy-Wool-Blazer.webp"
-                  alt="Burgundy wool blazer gold collar"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Burgundy Wool Blazer</h3>
-                <span>£750</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Black-Brocade-Tuxedo-Jacket-3.webp"
-                  alt="Black brocade tuxedo jacket"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Black Brocade Tuxedo</h3>
-                <span>£850</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card col-product-more">
-              <div className="col-product-more-inner">
-                <span>+18 more</span>
-                <strong>View All Gold</strong>
-              </div>
-            </Link>
           </div>
         </div>
       </section>
@@ -274,14 +148,7 @@ export default function CollectionsPage() {
               <div className="col-frame-3d">
                 <div className="col-frame-shadow"></div>
                 <div className="col-frame-inner">
-                  <img
-                    src="/uploads/2026/06/Ivory-White-Linen-Tailored-Blazer-4.webp"
-                    alt="Silver collection ivory linen blazer"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                    }}
-                  />
+                  {coverPhoto('silver')}
                   <span className="col-frame-tier">Silver Collection</span>
                 </div>
               </div>
@@ -300,50 +167,10 @@ export default function CollectionsPage() {
                   From <strong>£550</strong>
                 </li>
               </ul>
-              <Link href="/shop" className="btn btn-primary">
-                Shop Silver →
+              <Link href={catalog.some(p => p.tier === 'silver') ? '/shop?collection=silver' : '/shop'} className="btn btn-primary">
+                {catalog.some(p => p.tier === 'silver') ? 'Shop Silver' : 'Browse the shop'} →
               </Link>
             </div>
-          </div>
-          <div className="col-products-row">
-            <Link href="/shop" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Ivory-White-Linen-Tailored-Blazer-4.webp"
-                  alt="Ivory white linen blazer"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Ivory Linen Blazer</h3>
-                <span>£650</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Black-Blazer-3.webp"
-                  alt="Black blazer silver Art Deco"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Black Art Deco Blazer</h3>
-                <span>£600</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card col-product-more">
-              <div className="col-product-more-inner">
-                <span>+10 more</span>
-                <strong>View All Silver</strong>
-              </div>
-            </Link>
           </div>
         </div>
       </section>
@@ -356,14 +183,7 @@ export default function CollectionsPage() {
               <div className="col-frame-3d">
                 <div className="col-frame-shadow"></div>
                 <div className="col-frame-inner">
-                  <img
-                    src="/uploads/2026/06/Mens-Navy-Blue-Slim-Suit-Coat-3.webp"
-                    alt="Essentials navy blue slim suit coat"
-                    loading="lazy"
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                    }}
-                  />
+                  {coverPhoto('essentials')}
                   <span className="col-frame-tier">Essentials Collection</span>
                 </div>
               </div>
@@ -382,50 +202,10 @@ export default function CollectionsPage() {
                   From <strong>£450</strong>
                 </li>
               </ul>
-              <Link href="/shop" className="btn btn-primary">
+              <Link href="/shop?collection=essentials" className="btn btn-primary">
                 Shop Essentials →
               </Link>
             </div>
-          </div>
-          <div className="col-products-row">
-            <Link href="/shop" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Mens-Navy-Blue-Slim-Suit-Coat-3.webp"
-                  alt="Navy blue slim suit coat"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Navy Slim Suit Coat</h3>
-                <span>£680</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card">
-              <div className="col-product-img">
-                <img
-                  src="/uploads/2026/06/Black-Wool-Blend-Tailored-Blazer-5.webp"
-                  alt="Gold floral wool blazer"
-                  loading="lazy"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/uploads/2026/05/hero-coat.jpg';
-                  }}
-                />
-              </div>
-              <div className="col-product-info">
-                <h3>Gold Floral Blazer</h3>
-                <span>£720</span>
-              </div>
-            </Link>
-            <Link href="/shop" className="col-product-card col-product-more">
-              <div className="col-product-more-inner">
-                <span>+8 more</span>
-                <strong>View All Essentials</strong>
-              </div>
-            </Link>
           </div>
         </div>
       </section>

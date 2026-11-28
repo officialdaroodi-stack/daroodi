@@ -1,5 +1,6 @@
 'use client';
 
+import { GoogleConnections } from '@/components/admin/GoogleReports';
 import { CatalogChannels } from '@/components/admin/CatalogChannels';
 import React, { useEffect, useState } from 'react';
 import { getTrackingSettings, saveTrackingSettings } from '@/lib/db/settings';
@@ -94,6 +95,7 @@ export default function AdminSettingsPage() {
         </p>
       </div>
 
+      <GoogleConnections />
       <CatalogChannels />
       <form onSubmit={handleSave}>
         {error && <p role="alert">{error}</p>}
@@ -119,6 +121,9 @@ export default function AdminSettingsPage() {
               <label style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Google Tag Manager Container ID</label>
               <input type="text" placeholder="GTM-XXXXXXX" value={settings.gtm_container_id || ''} onChange={set('gtm_container_id')} style={inputStyle} />
             </div>
+            <label>AdSense publisher ID<input style={inputStyle} placeholder="ca-pub-0000000000000000" pattern="ca-pub-[0-9]{16}" value={settings.adsense_publisher_id || ''} onChange={set('adsense_publisher_id')} /></label>
+            <label>Search Console verification code<input style={inputStyle} placeholder="Verification token" pattern="[A-Za-z0-9_\-]+" value={settings.google_site_verification || ''} onChange={set('google_site_verification')} /></label>
+            <label><input type="checkbox" checked={!!settings.enable_adsense_ads} onChange={e => { setSaved(false); setSettings({...settings,enable_adsense_ads:e.target.checked}); }} /> Load AdSense ads on the storefront</label>
           </div>
         </div>
 

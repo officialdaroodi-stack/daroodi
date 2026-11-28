@@ -44,26 +44,12 @@ export default function AdminDashboardOverview() {
   return (
     <div>
       {/* Executive Welcome Banner */}
-      <div
-        style={{
-          background: 'linear-gradient(135deg, #0F241E 0%, #1B5E20 100%)',
-          color: '#FFFFFF',
-          padding: '30px',
-          borderRadius: 'var(--radius-xl)',
-          marginBottom: '32px',
-          boxShadow: 'var(--shadow-3d-card)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '20px',
-        }}
-      >
+      <div className="admin-page-heading">
         <div>
-          <h1 style={{ fontSize: '2rem', color: '#fff', margin: '6px 0' }}>
+          <h1>
             Dashboard
           </h1>
-          <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.9rem' }}>
+          <p>
             View sales, check recent orders and manage products.
           </p>
         </div>
@@ -80,7 +66,7 @@ export default function AdminDashboardOverview() {
 
       {/* 3D KPI Metrics Grid */}
       {failed && <p role="alert">Could not load order totals. Refresh to try again.</p>}
-      <div className="metrics-grid">
+      <div className="metrics-grid dashboard-totals">
         <div className="stat-card">
           <div className="stat-icon-wrap stat-icon-green">
             <DollarSign size={24} />

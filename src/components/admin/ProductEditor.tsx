@@ -18,10 +18,13 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
   const [categories, setCategories] = useState((editingProduct?.categories ?? []).join(', '));
   const [activeTab, setActiveTab] = useState<'general' | 'acf' | 'accordions' | 'media'>('general');
 
+  const [seoTitle, setSeoTitle] = useState(editingProduct?.acf_meta?.seo_title ?? '');
+  const [seoDescription, setSeoDescription] = useState(editingProduct?.acf_meta?.seo_description ?? '');
+
   // Form State
   const [title, setTitle] = useState(editingProduct?.title ?? '');
   const [slug, setSlug] = useState(editingProduct?.slug ?? '');
-  const [collectionId, setCollectionId] = useState(editingProduct?.collection_id ?? collections[0]?.id ?? '');
+  const [collectionId, setCollectionId] = useState(editingProduct ? editingProduct.collection_id ?? '' : collections[0]?.id ?? '');
   const [basePrice, setBasePrice] = useState<string | number>(editingProduct?.base_price_gbp ?? '');
   const [regularPrice, setRegularPrice] = useState<string | number>(editingProduct?.regular_price_gbp ?? '');
   const [salePrice, setSalePrice] = useState<string | number>(editingProduct?.sale_price_gbp ?? '');
@@ -36,7 +39,7 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
   const [formError, setFormError] = useState('');
   const busy = Boolean(uploading) || saving;
   const [stockStatus, setStockStatus] = useState<Product['stock_status']>(editingProduct?.stock_status ?? 'in_stock');
-  const [stockQty, setStockQty] = useState(editingProduct?.stock_quantity ?? 0);
+  const [stockQty, setStockQty] = useState<number | ''>(editingProduct?.stock_quantity ?? '');
   const [leadTime, setLeadTime] = useState(editingProduct?.lead_time_weeks ?? 0);
 
   // ACF & Tailoring Specs
@@ -86,6 +89,16 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
   const handleRemoveGalleryImage = (idx: number) => {
     setGalleryImages(galleryImages.filter((_, i) => i !== idx));
   };
+
+  function moveGalleryPhoto(index: number, offset: number) {
+    setGalleryImages(current => {
+      const destination = index + offset;
+      if (destination < 0 || destination >= current.length) return current;
+      const ordered = [...current];
+      [ordered[index], ordered[destination]] = [ordered[destination], ordered[index]];
+      return ordered;
+    });
+  }
 
   const handleUpload = async (event: React.ChangeEvent<HTMLInputElement>, main: boolean) => {
     const files = Array.from(event.currentTarget.files ?? []);
@@ -151,7 +164,7 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
       id: editingProduct ? editingProduct.id : `prod-${crypto.randomUUID()}`,
       slug: finalSlug,
       title,
-      collection_id: collectionId,
+      collection_id: collectionId || null,
       base_price_gbp: Number(basePrice),
       regular_price_gbp: regularPrice === '' ? null : Number(regularPrice),
       sale_price_gbp: salePrice === '' ? null : Number(salePrice),
@@ -159,13 +172,14 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
       featured_image_url: featuredImage,
       gallery_images: galleryImages,
       stock_status: stockStatus,
-      stock_quantity: stockQty,
+      stock_quantity: stockQty === '' ? null : stockQty,
       status, sku: sku.trim(), is_featured: featured,
       tags: tags.split(',').map(tag => tag.trim()).filter(Boolean),
       categories: categories.split(',').map(category => category.trim()).filter(Boolean),
       lead_time_weeks: Number(leadTime),
       acf_meta: {
         ...editingProduct?.acf_meta,
+        seo_title: seoTitle.trim(), seo_description: seoDescription.trim(),
         fabric_composition: fabricComp,
         embroidery_technique: embroideryTech,
         embroidery_hours: Number(embroideryHours),
@@ -181,13 +195,14 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
     };
 
     try {
-      await saveProduct(prodToSave);
+      await saveProduct(prodToSave, editingProduct ? editingProduct.updated_at ?? null : undefined);
       router.push('/admin/products');
       router.refresh();
     } catch (error) {
       const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
       setFormError(code === '23505'
         ? 'This product address is already in use. Choose another address under Product details.'
+        : code === 'PGRST116' ? 'The product changed since you opened it. Reload the editor to see the latest version.'
         : 'Could not save the product. Your changes are still here. Check your connection and editing permissions, then try again.');
     } finally {
       setSaving(false);
@@ -249,6 +264,7 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
                     <div>
                       <label htmlFor="product-collectionId" style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Collection</label>
                       <select id="product-collectionId" value={collectionId} onChange={(e) => setCollectionId(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8', fontSize: '13px' }}>
+                        <option value="">Unassigned</option>
                         {collections.map(c => (
                           <option key={c.id} value={c.id}>{c.title} ({c.tier})</option>
                         ))}
@@ -282,7 +298,7 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
                     </div>
                     <div>
                       <label htmlFor="product-stockQty" style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Stock Quantity</label>
-                      <input id="product-stockQty" type="number" value={stockQty} onChange={(e) => setStockQty(Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
+                      <input id="product-stockQty" type="number" value={stockQty} onChange={(e) => setStockQty(e.target.value === '' ? '' : Number(e.target.value))} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #E5E0D8' }} />
                     </div>
                     <div>
                       <label htmlFor="product-leadTime" style={{ fontSize: '12px', fontWeight: 700, display: 'block', marginBottom: '4px' }}>Lead Time (Weeks)</label>
@@ -454,7 +470,7 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
                           Gallery photos ({galleryImages.length})
                         </label>
                         <span style={{ fontSize: '11px', color: '#666' }}>
-                          Add more photos to show other angles and details.
+                          Put the matching pricing and details sheet first, then add other views.
                         </span>
                       </div>
                       <label
@@ -486,55 +502,19 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
                       </label>
                     </div>
 
-                    {/* Thumbnails grid */}
-                    <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '14px', minHeight: '80px', padding: '10px', background: '#fff', borderRadius: '8px', border: '1px dashed #DDD7CD' }}>
-                      {galleryImages.length === 0 ? (
-                        <div style={{ width: '100%', textAlign: 'center', padding: '16px', color: '#999', fontSize: '12px' }}>
-                          No gallery photos yet.
-                        </div>
-                      ) : (
-                        galleryImages.map((img, idx) => (
-                          <div
-                            key={idx}
-                            style={{
-                              position: 'relative',
-                              width: '85px',
-                              height: '110px',
-                              borderRadius: '8px',
-                              overflow: 'hidden',
-                              border: '1px solid #E5E0D8',
-                              boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                            }}
-                          >
-                            <img src={img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveGalleryImage(idx)}
-                              title="Remove photo from gallery"
-                              style={{
-                                position: 'absolute',
-                                top: '4px',
-                                right: '4px',
-                                background: 'rgba(200, 30, 30, 0.85)',
-                                color: '#fff',
-                                borderRadius: '50%',
-                                width: '20px',
-                                height: '20px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                border: 'none',
-                                fontSize: '13px',
-                                fontWeight: 800,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              ×
-                            </button>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                    {galleryImages.length === 0 ? <p>No gallery photos yet.</p> :
+                      <ol className="editor-gallery">
+                        {galleryImages.map((img, idx) => (
+                          <li key={img + idx}>
+                            <img src={img} alt={'Gallery photo ' + (idx + 1)} />
+                            <div>
+                              <button type="button" aria-label={'Move photo ' + (idx + 1) + ' earlier'} disabled={busy || idx === 0} onClick={() => moveGalleryPhoto(idx, -1)}>Earlier</button>
+                              <button type="button" aria-label={'Move photo ' + (idx + 1) + ' later'} disabled={busy || idx === galleryImages.length - 1} onClick={() => moveGalleryPhoto(idx, 1)}>Later</button>
+                              <button type="button" aria-label={'Remove photo ' + (idx + 1)} disabled={busy} onClick={() => handleRemoveGalleryImage(idx)}>Remove</button>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>}
 
                     {/* Manual URL input fallback */}
                     <div style={{ display: 'flex', gap: '8px' }}>
@@ -576,6 +556,11 @@ export function ProductEditor({ product: editingProduct, collections }: { produc
           <button className="btn-3d-primary" type="submit" disabled={busy}>{saving ? 'Saving…' : status === 'draft' ? 'Save draft' : editingProduct?.status === 'published' ? 'Update product' : 'Publish product'}</button>
           {editingProduct?.status === 'published' && <Link href={`/shop/${editingProduct.slug}`} target="_blank">View in store ↗</Link>}
           <Link href="/admin/products">Cancel</Link>
+          <details><summary>Search appearance</summary>
+            <label>Search result title<input value={seoTitle} placeholder={title} onChange={event => setSeoTitle(event.target.value)} /></label>
+            <label>Search description<textarea rows={3} value={seoDescription} placeholder={description} onChange={event => setSeoDescription(event.target.value)} /></label>
+            <small>Leave these blank to use the product name and description.</small>
+          </details>
         </aside>
       </form>
     </div>

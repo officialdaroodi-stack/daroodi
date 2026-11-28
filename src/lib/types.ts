@@ -76,6 +76,8 @@ export interface ProductFAQ {
 }
 
 export interface ProductACFMeta {
+  seo_title?: string;
+  seo_description?: string;
   fabric_composition?: string;
   care_instructions?: string;
   embroidery_technique?: string;
@@ -123,7 +125,7 @@ export interface Product {
   id: string;
   slug: string;
   title: string;
-  collection_id: string;
+  collection_id: string | null;
   collection?: Collection;
   tier?: string;
   categories?: string[];
@@ -136,7 +138,7 @@ export interface Product {
   featured_image_url: string;
   gallery_images: string[];
   stock_status: 'in_stock' | 'made_to_order' | 'out_of_stock';
-  stock_quantity?: number;
+  stock_quantity?: number | null;
   is_featured: boolean;
   lead_time_weeks: number;
   acf_meta: ProductACFMeta;
@@ -311,6 +313,9 @@ export interface CMSPage {
 
 /** Marketing / analytics integration keys managed from /admin/settings */
 export interface TrackingSettings {
+  adsense_publisher_id?: string;
+  google_site_verification?: string;
+  enable_adsense_ads?: boolean;
   ga4_measurement_id?: string;   // e.g. G-XXXXXXX
   gtm_container_id?: string;     // e.g. GTM-XXXXXXX
   meta_pixel_id?: string;        // Facebook pixel numeric id

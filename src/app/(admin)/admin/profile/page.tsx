@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth-server';
 import { createClient } from '@/lib/supabase/server';
-import { getRoleDisplayName } from '@/lib/rbac';
+import { getRoleDisplayName, hasSalesCommission } from '@/lib/rbac';
 import { AccountActions } from '@/components/account/AccountActions';
 
 export default async function StaffProfile() {
@@ -16,7 +16,7 @@ export default async function StaffProfile() {
     ['Phone', data.phone || 'Not set'], ['Country',data.assigned_country || 'Unassigned'], ['Region',data.assigned_region || 'Unassigned'],
     ['Member since', new Date(data.created_at).toLocaleDateString('en-GB',{dateStyle:'long',timeZone:'UTC'})],
   ];
-  if (user.role === 'regional_sales_agent' || user.role === 'country_sales_manager')
+  if (hasSalesCommission(user.role))
     entries.push(['Commission rate',data.commission_rate == null ? 'Unassigned' : Number((data.commission_rate*100).toFixed(2)) + '%']);
   return <div className="cms-workspace"><h1>My account</h1><div className="cms-panel">
     <dl className="staff-profile">{entries.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

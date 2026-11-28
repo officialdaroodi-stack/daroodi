@@ -1,63 +1,23 @@
-'use client';
-
-import React, { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { getPageBySlug } from '@/lib/db/pages';
-import { CMSPage } from '@/lib/types';
 import { ArrowLeft, Sparkles } from 'lucide-react';
+import { publishedPage } from '@/lib/published-content';
+import { publicPath, metadataFor, snippet, webPage, breadcrumbs } from '@/lib/seo';
+import { StructuredData } from '@/components/seo/StructuredData';
 
-export default function DynamicCMSPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = use(params);
-  const [page, setPage] = useState<CMSPage | null>(null);
-  const [loading, setLoading] = useState(true);
+export const dynamic = 'force-dynamic';
+type Props = { params: Promise<{ slug: string }> };
 
-  useEffect(() => {
-    async function load() {
-      const p = await getPageBySlug(slug);
-      setPage(p);
-      setLoading(false);
-    }
-    load();
-  }, [slug]);
+export async function generateMetadata({ params }: Props) {
+  const page = await publishedPage((await params).slug);
+  return metadataFor(publicPath('pages',page.slug), page.seo_title || page.title, page.seo_description || snippet(page.excerpt || page.content, page.title), page.featured_image_url);
+}
 
-  // Set SEO meta from the page
-  useEffect(() => {
-    if (page) {
-      document.title = page.seo_title || `${page.title} | Daroodi`;
-      if (page.seo_description) {
-        let m = document.querySelector('meta[name="description"]') as HTMLMetaElement | null;
-        if (!m) {
-          m = document.createElement('meta');
-          m.name = 'description';
-          document.head.appendChild(m);
-        }
-        m.content = page.seo_description;
-      }
-    }
-  }, [page]);
-
-  if (loading) {
-    return (
-      <div style={{ maxWidth: '800px', margin: '80px auto', textAlign: 'center', color: 'var(--green-900)' }}>
-        Loading page…
-      </div>
-    );
-  }
-
-  if (!page) {
-    return (
-      <div style={{ maxWidth: '800px', margin: '80px auto', padding: '0 20px', textAlign: 'center' }}>
-        <h1 style={{ color: 'var(--green-900)' }}>Page Not Found</h1>
-        <p style={{ color: 'var(--slate-600)' }}>The page you are looking for doesn't exist or has been moved.</p>
-        <Link href="/" className="btn-3d-primary" style={{ marginTop: '16px', display: 'inline-flex' }}>
-          ← Return to Storefront
-        </Link>
-      </div>
-    );
-  }
-
+export default async function DynamicCMSPage({ params }: Props) {
+  const page = await publishedPage((await params).slug);
+  const path = publicPath('pages', page.slug);
   return (
     <article style={{ maxWidth: '860px', margin: '0 auto', padding: '40px 16px 120px' }}>
+      <StructuredData nodes={[webPage(path, page.title), breadcrumbs([{ name: page.title, path }])]} />
       <Link
         href="/"
         style={{

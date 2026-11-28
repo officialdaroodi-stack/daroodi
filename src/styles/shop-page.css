@@ -270,8 +270,8 @@
   gap: 22px;
 }
 
-.shop-product-grid.cols-4 {
-  grid-template-columns: repeat(4, 1fr);
+.shop-product-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .shop-product-grid.cols-3 {
@@ -279,14 +279,13 @@
 }
 
 @media (max-width: 1100px) {
-  .shop-product-grid.cols-4,
   .shop-product-grid.cols-3 {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
 @media (max-width: 768px) {
-  .shop-product-grid.cols-4,
+  .shop-product-grid.cols-2,
   .shop-product-grid.cols-3 {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 14px;
@@ -294,7 +293,7 @@
 }
 
 @media (max-width: 480px) {
-  .shop-product-grid.cols-4,
+  .shop-product-grid.cols-2,
   .shop-product-grid.cols-3 {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 10px;
@@ -323,15 +322,15 @@
 
 .shop-card-img-wrap {
   position: relative;
-  aspect-ratio: 3 / 3.8;
+  aspect-ratio: 1;
   overflow: hidden;
-  background: #162923;
+  background: #f5f5f3;
 }
 
 .shop-card-img-wrap img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }

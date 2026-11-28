@@ -633,3 +633,6 @@
   .col-bespoke-glow { animation: none; }
   .col-stack-card { transition: none; }
 }
+
+.col-intro { position: relative; }
+.col-showcase .col-frame-inner img { object-fit: contain; }

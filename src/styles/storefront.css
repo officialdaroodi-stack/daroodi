@@ -331,10 +331,19 @@
   box-shadow: 0 6px 0 var(--cream-400);
 }
 
-/* Luxury Product Grid - 4 Columns */
+.catalog-photo-unavailable {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  height: 100%;
+  background: #f6f4ef;
+  color: #575853;
+}
+
+/* Storefront product grid */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
   max-width: 1320px;
   margin: 0 auto;
